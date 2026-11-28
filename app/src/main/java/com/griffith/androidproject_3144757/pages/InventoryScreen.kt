@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.griffith.androidproject_3144757.R
 
 @Composable
-fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean) {
+fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean, usingTool: Boolean, onUseTool: (String) -> Unit) {
     val items = listOf(
         Triple("trowel", R.drawable.tool_01_trowel, R.string.item_trowel),
         Triple("scissors", R.drawable.tool_02_scissors, R.string.item_scissors),
@@ -53,6 +54,17 @@ fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean) {
                         )
                         Text(stringResource(name), style = MaterialTheme.typography.titleSmall)
                         Text(stringResource(R.string.shop_owned, inventory[id] ?: 0))
+                        val effect = when (id) {
+                            "trowel" -> R.string.tool_use_health
+                            "watering_can" -> R.string.tool_use_moisture
+                            "speaker" -> R.string.tool_use_happiness
+                            else -> null
+                        }
+                        if (effect != null) {
+                            Button(onClick = { onUseTool(id) }, enabled = !usingTool) {
+                                Text(stringResource(effect))
+                            }
+                        }
                     }
                 }
             }

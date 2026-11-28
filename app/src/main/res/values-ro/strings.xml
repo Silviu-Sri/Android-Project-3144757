@@ -74,4 +74,9 @@
     <string name="item_scissors">Foarfecă</string>
     <string name="item_watering_can">Stropitoare</string>
     <string name="item_speaker">Difuzor</string>
+    <string name="tool_use_health">Folosește: +20% sănătate</string>
+    <string name="tool_use_moisture">Folosește: +20% umiditate</string>
+    <string name="tool_use_happiness">Folosește: +20% fericire</string>
+    <string name="tool_used">Unealtă folosită</string>
+    <string name="tool_use_error">Unealta nu a putut fi folosită. Încearcă din nou.</string>
 </resources>

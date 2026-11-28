@@ -36,6 +36,24 @@ class PlantRepository(context: Context) {
         }
     }
 
+    suspend fun useTool(itemId: String, weather: Weather?, now: Long = System.currentTimeMillis()): PlantState =
+        withContext(Dispatchers.IO) {
+            require(itemId in setOf("trowel", "watering_can", "speaker"))
+            mutex.withLock {
+                val current = load(now)
+                require((current.inventory[itemId] ?: 0) > 0) { "Tool is not owned" }
+                val advanced = PlantCare.advance(current, weather, now)
+                val updated = when (itemId) {
+                    "trowel" -> advanced.copy(healthPercent = (advanced.healthPercent + 20f).coerceAtMost(100f))
+                    "watering_can" -> PlantCare.water(advanced)
+                    "speaker" -> advanced.copy(happinessPercent = (advanced.happinessPercent + 20f).coerceAtMost(100f))
+                    else -> advanced
+                }
+                save(updated)
+                updated
+            }
+        }
+
     suspend fun updateSuns(suns: Int): PlantState = withContext(Dispatchers.IO) {
         mutex.withLock {
             val current = load(System.currentTimeMillis())

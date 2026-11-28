@@ -74,4 +74,9 @@
     <string name="item_scissors">Schere</string>
     <string name="item_watering_can">Gießkanne</string>
     <string name="item_speaker">Lautsprecher</string>
+    <string name="tool_use_health">Nutzen: +20% Gesundheit</string>
+    <string name="tool_use_moisture">Nutzen: +20% Feuchtigkeit</string>
+    <string name="tool_use_happiness">Nutzen: +20% Zufriedenheit</string>
+    <string name="tool_used">Werkzeug verwendet</string>
+    <string name="tool_use_error">Das Werkzeug konnte nicht verwendet werden. Bitte versuche es erneut.</string>
 </resources>

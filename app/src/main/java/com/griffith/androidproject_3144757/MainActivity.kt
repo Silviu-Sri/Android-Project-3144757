@@ -159,6 +159,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     val coroutineScope = rememberCoroutineScope()
     var journalRefresh by remember { mutableIntStateOf(0) }
     var shakeSaving by remember { mutableStateOf(false) }
+    var usingTool by remember { mutableStateOf(false) }
     val journalContext = LocalContext.current
     val currentSuns = plantState?.suns ?: 50
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -414,7 +415,29 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     isDay = isDay,
                     skyBitmaps = skyBitmaps
                 )
-                1 -> InventoryScreen(inventory = plantState?.inventory ?: emptyMap(), loaded = plantState != null)
+                1 -> InventoryScreen(
+                    inventory = plantState?.inventory ?: emptyMap(),
+                    loaded = plantState != null,
+                    usingTool = usingTool,
+                    onUseTool = { itemId ->
+                        if (!usingTool) {
+                            usingTool = true
+                            coroutineScope.launch {
+                                try {
+                                    plantState = plantRepository.useTool(itemId, weather)
+                                    android.widget.Toast.makeText(journalContext, R.string.tool_used, android.widget.Toast.LENGTH_SHORT).show()
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (error: Exception) {
+                                    android.util.Log.e("PlantProgress", "Unable to use tool", error)
+                                    android.widget.Toast.makeText(journalContext, R.string.tool_use_error, android.widget.Toast.LENGTH_SHORT).show()
+                                } finally {
+                                    usingTool = false
+                                }
+                            }
+                        }
+                    }
+                )
                 2 -> ShopScreen(
                     sunsCount = currentSuns,
                     inventory = plantState?.inventory ?: emptyMap(),

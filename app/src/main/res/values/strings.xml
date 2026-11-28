@@ -75,4 +75,9 @@
     <string name="item_scissors">Scissors</string>
     <string name="item_watering_can">Watering can</string>
     <string name="item_speaker">Speaker</string>
+    <string name="tool_use_health">Use: +20% health</string>
+    <string name="tool_use_moisture">Use: +20% moisture</string>
+    <string name="tool_use_happiness">Use: +20% happiness</string>
+    <string name="tool_used">Tool used</string>
+    <string name="tool_use_error">Couldn’t use the tool. Please try again.</string>
 </resources>
