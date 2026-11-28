@@ -68,4 +68,10 @@
     <string name="journal_remove_error">Das Foto konnte nicht entfernt werden. Bitte versuche es erneut.</string>
     <string name="plant_stage_setting">Pflanzenstadium</string>
     <string name="plant_stage_value">Stadium %1$d</string>
+    <string name="inventory">Inventar</string>
+    <string name="inventory_empty">Dein Inventar ist leer. Besuche den Shop, um Gegenstände zu erhalten.</string>
+    <string name="item_trowel">Gartenschaufel</string>
+    <string name="item_scissors">Schere</string>
+    <string name="item_watering_can">Gießkanne</string>
+    <string name="item_speaker">Lautsprecher</string>
 </resources>

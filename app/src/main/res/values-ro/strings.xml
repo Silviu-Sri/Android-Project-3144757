@@ -68,4 +68,10 @@
     <string name="journal_remove_error">Fotografia nu a putut fi ștearsă. Încearcă din nou.</string>
     <string name="plant_stage_setting">Etapa plantei</string>
     <string name="plant_stage_value">Etapa %1$d</string>
+    <string name="inventory">Inventar</string>
+    <string name="inventory_empty">Inventarul este gol. Vizitează magazinul pentru a obține obiecte.</string>
+    <string name="item_trowel">Lopățică</string>
+    <string name="item_scissors">Foarfecă</string>
+    <string name="item_watering_can">Stropitoare</string>
+    <string name="item_speaker">Difuzor</string>
 </resources>

@@ -68,6 +68,7 @@ import com.griffith.androidproject_3144757.model.PlantState
 import com.griffith.androidproject_3144757.pages.PhotoJournalScreen
 import com.griffith.androidproject_3144757.pages.SettingsScreen
 import com.griffith.androidproject_3144757.pages.ShopScreen
+import com.griffith.androidproject_3144757.pages.InventoryScreen
 import androidx.core.content.edit
 
 class MainActivity : ComponentActivity() {
@@ -294,12 +295,14 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
 
     val titles = listOf(
         stringResource(R.string.plant),
+        stringResource(R.string.inventory),
         stringResource(R.string.shop),
         stringResource(R.string.photo_journal),
         stringResource(R.string.settings)
     )
     val icons = listOf(
         R.drawable.plant,
+        R.drawable.baseline_warehouse_24,
         R.drawable.shop,
         R.drawable.photo,
         R.drawable.settings
@@ -411,7 +414,8 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     isDay = isDay,
                     skyBitmaps = skyBitmaps
                 )
-                1 -> ShopScreen(
+                1 -> InventoryScreen(inventory = plantState?.inventory ?: emptyMap(), loaded = plantState != null)
+                2 -> ShopScreen(
                     sunsCount = currentSuns,
                     inventory = plantState?.inventory ?: emptyMap(),
                     onBuyItem = if (plantState == null) null else { itemId, cost ->
@@ -424,8 +428,8 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                         }
                     }
                 )
-                2 -> PhotoJournalScreen(captureScene = captureScene, refreshVersion = journalRefresh)
-                3 -> SettingsScreen(
+                3 -> PhotoJournalScreen(captureScene = captureScene, refreshVersion = journalRefresh)
+                4 -> SettingsScreen(
                     onLanguageChange = onLanguageChange,
                     useCurrentLocation = useCurrentLocation,
                     plantStage = plantStage,
