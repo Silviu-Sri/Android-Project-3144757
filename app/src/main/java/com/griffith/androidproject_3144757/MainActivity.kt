@@ -147,7 +147,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var plantState by remember { mutableStateOf<PlantState?>(null) }
     val plantImageResource = R.drawable.background
-    var plantStage by rememberSaveable { mutableIntStateOf(weatherPreferences.getInt("plant_stage", 15).coerceIn(1, 15)) }
+    val plantStage = plantState?.growthStage ?: 1
     val plantStages = listOf(
         R.drawable.plant_stage_1, R.drawable.plant_stage_2, R.drawable.plant_stage_3,
         R.drawable.plant_stage_4, R.drawable.plant_stage_5, R.drawable.plant_stage_6,
@@ -434,8 +434,13 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     useCurrentLocation = useCurrentLocation,
                     plantStage = plantStage,
                     onPlantStageChange = { stage ->
-                        weatherPreferences.edit { putInt("plant_stage", stage) }
-                        plantStage = stage
+                        coroutineScope.launch {
+                            try {
+                                plantState = plantRepository.setStage(stage)
+                            } catch (error: java.io.IOException) {
+                                android.util.Log.e("PlantProgress", "Unable to save plant stage", error)
+                            }
+                        }
                     },
                     onWeatherLocationChange = { enabled ->
                         weatherPreferences.edit { putBoolean("weather_use_current_location", enabled) }

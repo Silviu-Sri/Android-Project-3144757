@@ -26,6 +26,16 @@ class PlantRepository(context: Context) {
         mutex.withLock { load(System.currentTimeMillis()) }
     }
 
+    suspend fun setStage(stage: Int): PlantState = withContext(Dispatchers.IO) {
+        require(stage in 1..PlantGrowth.MAX_STAGE)
+        mutex.withLock {
+            val current = load(System.currentTimeMillis())
+            val updated = current.copy(growthXp = PlantGrowth.startXp(stage))
+            save(updated)
+            updated
+        }
+    }
+
     suspend fun updateSuns(suns: Int): PlantState = withContext(Dispatchers.IO) {
         mutex.withLock {
             val current = load(System.currentTimeMillis())
@@ -54,16 +64,16 @@ class PlantRepository(context: Context) {
         if (!preferences.contains("updated")) return PlantState(lastUpdatedEpochMillis = now)
         return try {
             PlantState(
-                preferences.getFloat("moisture", 60f),
-                preferences.getFloat("health", 100f),
-                preferences.getFloat("growth", 0f),
-                preferences.getLong("updated", now),
-                preferences.getFloat("happiness", 80f),
-                preferences.getInt("suns", 50),
-                preferences.all.filterKeys { it.startsWith("inventory_") }
+                soilMoisturePercent = preferences.getFloat("moisture", 60f),
+                healthPercent = preferences.getFloat("health", 100f),
+                lastUpdatedEpochMillis = preferences.getLong("updated", now),
+                happinessPercent = preferences.getFloat("happiness", 80f),
+                suns = preferences.getInt("suns", 50),
+                inventory = preferences.all.filterKeys { it.startsWith("inventory_") }
                     .mapNotNull { (key, value) ->
                         (value as? Int)?.takeIf { it >= 0 }?.let { key.removePrefix("inventory_") to it }
-                    }.toMap()
+                    }.toMap(),
+                growthXp = preferences.getFloat("growth_xp", preferences.getFloat("growth", 0f)).coerceIn(0f, PlantGrowth.maxXp)
             )
         } catch (_: IllegalArgumentException) {
             PlantState(lastUpdatedEpochMillis = now)
@@ -78,7 +88,7 @@ class PlantRepository(context: Context) {
         val saved = editor
             .putFloat("moisture", state.soilMoisturePercent)
             .putFloat("health", state.healthPercent)
-            .putFloat("growth", state.growthProgressPercent)
+            .putFloat("growth_xp", state.growthXp)
             .putFloat("happiness", state.happinessPercent)
             .putInt("suns", state.suns)
             .putLong("updated", state.lastUpdatedEpochMillis)
