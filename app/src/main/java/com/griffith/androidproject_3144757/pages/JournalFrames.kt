@@ -2,6 +2,7 @@ package com.griffith.androidproject_3144757.pages
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
@@ -31,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.griffith.androidproject_3144757.R
 
 @Composable
-fun JournalFrames(photos: List<Bitmap?>, enabled: Boolean, onTakePhoto: (Int) -> Unit) {
+fun JournalFrames(photos: List<Bitmap?>, enabled: Boolean, onTakePhoto: (Int) -> Unit, onRemovePhoto: (Int) -> Unit) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -44,7 +45,8 @@ fun JournalFrames(photos: List<Bitmap?>, enabled: Boolean, onTakePhoto: (Int) ->
                         Image(
                             bitmap = bitmap.asImageBitmap(),
                             contentDescription = stringResource(R.string.journal_photo_description, index + 1),
-                            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                                .combinedClickable(enabled = enabled, onClick = {}, onLongClickLabel = stringResource(R.string.journal_remove), onLongClick = { onRemovePhoto(index) }),
                             contentScale = ContentScale.Fit
                         )
                     } else {

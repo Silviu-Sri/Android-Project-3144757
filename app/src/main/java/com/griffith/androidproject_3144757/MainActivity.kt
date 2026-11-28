@@ -146,6 +146,29 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var plantState by remember { mutableStateOf<PlantState?>(null) }
     val plantImageResource = R.drawable.plant_image_3
     val coroutineScope = rememberCoroutineScope()
+    var journalRefresh by remember { mutableIntStateOf(0) }
+    var shakeSaving by remember { mutableStateOf(false) }
+    val journalContext = LocalContext.current
+    com.griffith.androidproject_3144757.pages.DetectShake {
+        if (!shakeSaving) {
+            shakeSaving = true
+            coroutineScope.launch {
+                try {
+                    val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.griffith.androidproject_3144757.pages.saveNextJournalPhoto(journalContext, plantImageResource)
+                    }
+                    if (saved) journalRefresh++
+                    android.widget.Toast.makeText(journalContext, if (saved) R.string.journal_shake_saved else R.string.journal_full, android.widget.Toast.LENGTH_SHORT).show()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(journalContext, R.string.journal_save_error, android.widget.Toast.LENGTH_SHORT).show()
+                } finally {
+                    shakeSaving = false
+                }
+            }
+        }
+    }
     val currentSuns = plantState?.suns ?: 50
     val lifecycleOwner = LocalLifecycleOwner.current
     val contextForPlant = LocalContext.current.applicationContext
@@ -373,7 +396,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                         }
                     }
                 )
-                2 -> PhotoJournalScreen(plantImageResource = plantImageResource)
+                2 -> PhotoJournalScreen(plantImageResource = plantImageResource, refreshVersion = journalRefresh)
                 3 -> SettingsScreen(
                     onLanguageChange = onLanguageChange,
                     useCurrentLocation = useCurrentLocation,

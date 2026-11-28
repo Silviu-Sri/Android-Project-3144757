@@ -61,4 +61,10 @@
     <string name="journal_photo_description">Plant journal photo %1$d</string>
     <string name="journal_save_error">Couldn’t save the photo. Please try again.</string>
     <string name="choose_language">Choose your language</string>
+    <string name="journal_shake_saved">Photo added to your journal</string>
+    <string name="journal_full">Your photo journal is full</string>
+    <string name="journal_remove">Remove photo</string>
+    <string name="journal_remove_title">Remove photo?</string>
+    <string name="journal_remove_confirmation">This photo will be removed from your journal.</string>
+    <string name="journal_remove_error">Couldn’t remove the photo. Please try again.</string>
 </resources>

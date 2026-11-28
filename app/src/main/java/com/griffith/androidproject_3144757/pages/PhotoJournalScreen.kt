@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,19 +31,20 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-private const val JOURNAL_FRAME_COUNT = 4
+private const val JOURNAL_FRAME_COUNT = 8
 
 @Composable
-fun PhotoJournalScreen(plantImageResource: Int) {
+fun PhotoJournalScreen(plantImageResource: Int, refreshVersion: Int) {
     val context = LocalContext.current
     val journalDirectory = remember(context) { File(context.filesDir, "plant_journal") }
     val scope = rememberCoroutineScope()
     var photos by remember { mutableStateOf<List<Bitmap?>>(List(JOURNAL_FRAME_COUNT) { null }) }
     var loaded by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
-    var saveError by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<Int?>(null) }
+    var photoToRemove by remember { mutableStateOf<Int?>(null) }
 
-    LaunchedEffect(journalDirectory) {
+    LaunchedEffect(journalDirectory, refreshVersion) {
         photos = withContext(Dispatchers.IO) {
             List(JOURNAL_FRAME_COUNT) { index -> loadJournalPhoto(journalDirectory, index) }
         }
@@ -55,17 +58,17 @@ fun PhotoJournalScreen(plantImageResource: Int) {
             color = MaterialTheme.colorScheme.primary
         )
         Spacer(modifier = Modifier.height(24.dp))
-        if (saveError) {
+        if (errorMessage != null) {
             Text(
-                text = stringResource(R.string.journal_save_error),
+                text = stringResource(errorMessage!!),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
-        JournalFrames(photos = photos, enabled = loaded && !saving) { index ->
+        JournalFrames(photos = photos, enabled = loaded && !saving, onRemovePhoto = { photoToRemove = it }, onTakePhoto = { index ->
             saving = true
-            saveError = false
+            errorMessage = null
             scope.launch {
                 try {
                     val bitmap = withContext(Dispatchers.IO) {
@@ -75,13 +78,59 @@ fun PhotoJournalScreen(plantImageResource: Int) {
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    saveError = true
+                    errorMessage = R.string.journal_save_error
                 } finally {
                     saving = false
                 }
             }
-        }
+        })
     }
+
+    photoToRemove?.let { index ->
+        AlertDialog(
+            onDismissRequest = { photoToRemove = null },
+            title = { Text(stringResource(R.string.journal_remove_title)) },
+            text = { Text(stringResource(R.string.journal_remove_confirmation)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    photoToRemove = null
+                    saving = true
+                    errorMessage = null
+                    scope.launch {
+                        try {
+                            withContext(Dispatchers.IO) { deleteJournalPhoto(journalDirectory, index) }
+                            photos = photos.toMutableList().apply { this[index] = null }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            errorMessage = R.string.journal_remove_error
+                        } finally {
+                            saving = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.journal_remove)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { photoToRemove = null }) { Text(stringResource(R.string.weather_cancel)) }
+            }
+        )
+    }
+}
+
+@Synchronized
+private fun deleteJournalPhoto(directory: File, index: Int) {
+    require(index in 0 until JOURNAL_FRAME_COUNT)
+    val file = File(directory, "photo_$index.png")
+    if (!file.delete() && file.exists()) throw IOException("Unable to remove journal photo")
+}
+
+@Synchronized
+fun saveNextJournalPhoto(context: android.content.Context, plantImageResource: Int): Boolean {
+    val directory = File(context.filesDir, "plant_journal")
+    val index = (0 until JOURNAL_FRAME_COUNT).firstOrNull { !File(directory, "photo_$it.png").exists() }
+        ?: return false
+    saveJournalPhoto(context, directory, index, plantImageResource)
+    return true
 }
 
 private fun loadJournalPhoto(directory: File, index: Int): Bitmap? {
@@ -101,6 +150,7 @@ private fun loadJournalPhoto(directory: File, index: Int): Bitmap? {
     return BitmapFactory.decodeFile(photoFile.absolutePath, options)
 }
 
+@Synchronized
 private fun saveJournalPhoto(
     context: android.content.Context,
     directory: File,

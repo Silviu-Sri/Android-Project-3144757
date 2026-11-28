@@ -60,4 +60,10 @@
     <string name="plant_location_error">Suche fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="plant_location_empty">Keine Orte gefunden. Versuche eine andere Suche.</string>
     <string name="choose_language">Wähle deine Sprache</string>
+    <string name="journal_shake_saved">Foto zum Tagebuch hinzugefügt</string>
+    <string name="journal_full">Dein Fototagebuch ist voll</string>
+    <string name="journal_remove">Foto entfernen</string>
+    <string name="journal_remove_title">Foto entfernen?</string>
+    <string name="journal_remove_confirmation">Dieses Foto wird aus deinem Tagebuch entfernt.</string>
+    <string name="journal_remove_error">Das Foto konnte nicht entfernt werden. Bitte versuche es erneut.</string>
 </resources>
