@@ -34,7 +34,7 @@ import java.io.IOException
 private const val JOURNAL_FRAME_COUNT = 8
 
 @Composable
-fun PhotoJournalScreen(plantImageResource: Int, refreshVersion: Int) {
+fun PhotoJournalScreen(captureScene: () -> Bitmap, refreshVersion: Int) {
     val context = LocalContext.current
     val journalDirectory = remember(context) { File(context.filesDir, "plant_journal") }
     val scope = rememberCoroutineScope()
@@ -72,7 +72,7 @@ fun PhotoJournalScreen(plantImageResource: Int, refreshVersion: Int) {
             scope.launch {
                 try {
                     val bitmap = withContext(Dispatchers.IO) {
-                        saveJournalPhoto(context, journalDirectory, index, plantImageResource)
+                        saveJournalPhoto(journalDirectory, index, captureScene())
                     }
                     photos = photos.toMutableList().apply { this[index] = bitmap }
                 } catch (cancelled: CancellationException) {
@@ -125,11 +125,11 @@ private fun deleteJournalPhoto(directory: File, index: Int) {
 }
 
 @Synchronized
-fun saveNextJournalPhoto(context: android.content.Context, plantImageResource: Int): Boolean {
+fun saveNextJournalPhoto(context: android.content.Context, captureScene: () -> Bitmap): Boolean {
     val directory = File(context.filesDir, "plant_journal")
     val index = (0 until JOURNAL_FRAME_COUNT).firstOrNull { !File(directory, "photo_$it.png").exists() }
         ?: return false
-    saveJournalPhoto(context, directory, index, plantImageResource)
+    saveJournalPhoto(directory, index, captureScene())
     return true
 }
 
@@ -152,10 +152,9 @@ private fun loadJournalPhoto(directory: File, index: Int): Bitmap? {
 
 @Synchronized
 private fun saveJournalPhoto(
-    context: android.content.Context,
     directory: File,
     index: Int,
-    plantImageResource: Int
+    scene: Bitmap
 ): Bitmap {
     require(index in 0 until JOURNAL_FRAME_COUNT)
     if (!directory.isDirectory && !directory.mkdirs()) {
@@ -165,9 +164,7 @@ private fun saveJournalPhoto(
     if (file.baseFile.exists()) throw IOException("Journal frame is already occupied")
     val output = file.startWrite()
     try {
-        context.resources.openRawResource(plantImageResource).use { input ->
-            input.copyTo(output)
-        }
+        if (!scene.compress(Bitmap.CompressFormat.PNG, 100, output)) throw IOException("Unable to encode journal photo")
         file.finishWrite(output)
     } catch (error: Exception) {
         file.failWrite(output)

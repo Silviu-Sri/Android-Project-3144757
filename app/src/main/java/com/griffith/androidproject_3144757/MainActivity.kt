@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import com.griffith.androidproject_3144757.ui.theme.AndroidProject3144757Theme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -149,26 +150,6 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var journalRefresh by remember { mutableIntStateOf(0) }
     var shakeSaving by remember { mutableStateOf(false) }
     val journalContext = LocalContext.current
-    com.griffith.androidproject_3144757.pages.DetectShake {
-        if (!shakeSaving) {
-            shakeSaving = true
-            coroutineScope.launch {
-                try {
-                    val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        com.griffith.androidproject_3144757.pages.saveNextJournalPhoto(journalContext, plantImageResource)
-                    }
-                    if (saved) journalRefresh++
-                    android.widget.Toast.makeText(journalContext, if (saved) R.string.journal_shake_saved else R.string.journal_full, android.widget.Toast.LENGTH_SHORT).show()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    android.widget.Toast.makeText(journalContext, R.string.journal_save_error, android.widget.Toast.LENGTH_SHORT).show()
-                } finally {
-                    shakeSaving = false
-                }
-            }
-        }
-    }
     val currentSuns = plantState?.suns ?: 50
     val lifecycleOwner = LocalLifecycleOwner.current
     val contextForPlant = LocalContext.current.applicationContext
@@ -265,6 +246,41 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                 else listOf(R.drawable.clear_sky_night_1, R.drawable.clear_sky_night_2, R.drawable.clear_sky_night_3)
         }
         skyResources.map { BitmapFactory.decodeResource(context.resources, it).asImageBitmap() }
+    }
+
+    var sceneSize by remember { mutableStateOf(IntSize.Zero) }
+    val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val locationLabel = if (useCurrentLocation) currentLocationName ?: journalContext.getString(R.string.weather_current_location) else fixedLocationName.orEmpty()
+    val heading = if (!loading && weather != null) locationLabel + " · " + journalContext.getString(R.string.weather_temperature, weather!!.temperatureCelsius) else locationLabel
+    val conditions = when {
+        loading -> journalContext.getString(R.string.weather_loading)
+        weather != null -> journalContext.getString(if (weather!!.isDay) R.string.weather_day else R.string.weather_night) + " · " + journalContext.getString(weather!!.condition.label)
+        else -> journalContext.getString(if (useCurrentLocation) R.string.weather_location_unavailable else R.string.weather_unavailable)
+    }
+    val captureScene = {
+        com.griffith.androidproject_3144757.pages.renderJournalScene(
+            journalContext, sceneSize.width, sceneSize.height, density, skyBitmaps, heading, conditions
+        )
+    }
+    com.griffith.androidproject_3144757.pages.DetectShake {
+        if (!shakeSaving) {
+            shakeSaving = true
+            coroutineScope.launch {
+                try {
+                    val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        com.griffith.androidproject_3144757.pages.saveNextJournalPhoto(journalContext, captureScene)
+                    }
+                    if (saved) journalRefresh++
+                    android.widget.Toast.makeText(journalContext, if (saved) R.string.journal_shake_saved else R.string.journal_full, android.widget.Toast.LENGTH_SHORT).show()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    android.widget.Toast.makeText(journalContext, R.string.journal_save_error, android.widget.Toast.LENGTH_SHORT).show()
+                } finally {
+                    shakeSaving = false
+                }
+            }
+        }
     }
 
     val titles = listOf(
@@ -373,7 +389,8 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .padding(paddingValues)
+                .onSizeChanged { sceneSize = it },
             contentAlignment = Alignment.Center
         ) {
             when (selectedTab) {
@@ -397,7 +414,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                         }
                     }
                 )
-                2 -> PhotoJournalScreen(plantImageResource = plantImageResource, refreshVersion = journalRefresh)
+                2 -> PhotoJournalScreen(captureScene = captureScene, refreshVersion = journalRefresh)
                 3 -> SettingsScreen(
                     onLanguageChange = onLanguageChange,
                     useCurrentLocation = useCurrentLocation,
