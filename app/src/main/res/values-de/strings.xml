@@ -66,4 +66,6 @@
     <string name="journal_remove_title">Foto entfernen?</string>
     <string name="journal_remove_confirmation">Dieses Foto wird aus deinem Tagebuch entfernt.</string>
     <string name="journal_remove_error">Das Foto konnte nicht entfernt werden. Bitte versuche es erneut.</string>
+    <string name="plant_stage_setting">Pflanzenstadium</string>
+    <string name="plant_stage_value">Stadium %1$d</string>
 </resources>

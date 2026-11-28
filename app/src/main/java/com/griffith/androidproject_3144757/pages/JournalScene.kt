@@ -12,7 +12,7 @@ import com.griffith.androidproject_3144757.R
 import kotlin.math.max
 import kotlin.math.min
 
-fun renderJournalScene(context: Context, width: Int, height: Int, density: Float, skies: List<ImageBitmap>, heading: String, conditions: String): Bitmap {
+fun renderJournalScene(context: Context, width: Int, height: Int, density: Float, skies: List<ImageBitmap>, heading: String, conditions: String, plantStageResource: Int): Bitmap {
     require(width > 0 && height > 0 && skies.isNotEmpty())
     val tileHeight = 64f * density
     val result = Bitmap.createBitmap(width, height + tileHeight.toInt(), Bitmap.Config.ARGB_8888)
@@ -59,7 +59,7 @@ fun renderJournalScene(context: Context, width: Int, height: Int, density: Float
     val options = BitmapFactory.Options().apply { inScaled = false }
     val background = BitmapFactory.decodeResource(context.resources, R.drawable.background, options)
         ?: throw java.io.IOException("Background unavailable")
-    val plant = BitmapFactory.decodeResource(context.resources, R.drawable.plant_stage_15, options)
+    val plant = BitmapFactory.decodeResource(context.resources, plantStageResource, options)
         ?: throw java.io.IOException("Plant unavailable")
     try {
         fun drawCentered(bitmap: Bitmap, scale: Float, centerY: Float) {

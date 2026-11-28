@@ -66,4 +66,6 @@
     <string name="journal_remove_title">Ștergi fotografia?</string>
     <string name="journal_remove_confirmation">Această fotografie va fi ștearsă din jurnal.</string>
     <string name="journal_remove_error">Fotografia nu a putut fi ștearsă. Încearcă din nou.</string>
+    <string name="plant_stage_setting">Etapa plantei</string>
+    <string name="plant_stage_value">Etapa %1$d</string>
 </resources>

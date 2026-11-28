@@ -67,4 +67,6 @@
     <string name="journal_remove_title">Remove photo?</string>
     <string name="journal_remove_confirmation">This photo will be removed from your journal.</string>
     <string name="journal_remove_error">Couldn’t remove the photo. Please try again.</string>
+    <string name="plant_stage_setting">Plant stage</string>
+    <string name="plant_stage_value">Stage %1$d</string>
 </resources>

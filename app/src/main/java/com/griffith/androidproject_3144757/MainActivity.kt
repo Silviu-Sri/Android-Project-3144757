@@ -146,6 +146,15 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var loading by remember { mutableStateOf(true) }
     var plantState by remember { mutableStateOf<PlantState?>(null) }
     val plantImageResource = R.drawable.background
+    var plantStage by rememberSaveable { mutableIntStateOf(weatherPreferences.getInt("plant_stage", 15).coerceIn(1, 15)) }
+    val plantStages = listOf(
+        R.drawable.plant_stage_1, R.drawable.plant_stage_2, R.drawable.plant_stage_3,
+        R.drawable.plant_stage_4, R.drawable.plant_stage_5, R.drawable.plant_stage_6,
+        R.drawable.plant_stage_7, R.drawable.plant_stage_8, R.drawable.plant_stage_9,
+        R.drawable.plant_stage_10, R.drawable.plant_stage_11, R.drawable.plant_stage_12,
+        R.drawable.plant_stage_13, R.drawable.plant_stage_14, R.drawable.plant_stage_15
+    )
+    val plantStageResource = plantStages[plantStage - 1]
     val coroutineScope = rememberCoroutineScope()
     var journalRefresh by remember { mutableIntStateOf(0) }
     var shakeSaving by remember { mutableStateOf(false) }
@@ -259,7 +268,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     }
     val captureScene = {
         com.griffith.androidproject_3144757.pages.renderJournalScene(
-            journalContext, sceneSize.width, sceneSize.height, density, skyBitmaps, heading, conditions
+            journalContext, sceneSize.width, sceneSize.height, density, skyBitmaps, heading, conditions, plantStageResource
         )
     }
     com.griffith.androidproject_3144757.pages.DetectShake {
@@ -398,6 +407,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     plantState = plantState,
                     sunsCount = currentSuns,
                     plantImageResource = plantImageResource,
+                    plantStageResource = plantStageResource,
                     isDay = isDay,
                     skyBitmaps = skyBitmaps
                 )
@@ -418,6 +428,11 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                 3 -> SettingsScreen(
                     onLanguageChange = onLanguageChange,
                     useCurrentLocation = useCurrentLocation,
+                    plantStage = plantStage,
+                    onPlantStageChange = { stage ->
+                        weatherPreferences.edit { putInt("plant_stage", stage) }
+                        plantStage = stage
+                    },
                     onWeatherLocationChange = { enabled ->
                         weatherPreferences.edit { putBoolean("weather_use_current_location", enabled) }
                         useCurrentLocation = enabled

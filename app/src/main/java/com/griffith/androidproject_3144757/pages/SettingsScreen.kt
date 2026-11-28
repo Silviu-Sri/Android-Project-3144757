@@ -30,7 +30,9 @@ import com.griffith.androidproject_3144757.R
 fun SettingsScreen(
     onLanguageChange: (String) -> Unit,
     useCurrentLocation: Boolean,
-    onWeatherLocationChange: (Boolean) -> Unit
+    onWeatherLocationChange: (Boolean) -> Unit,
+    plantStage: Int,
+    onPlantStageChange: (Int) -> Unit
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -159,6 +161,23 @@ fun SettingsScreen(
             )
         }
 
+        HorizontalDivider()
+
+        Text(text = stringResource(R.string.plant_stage_setting), fontSize = 18.sp)
+        var stageMenuExpanded by remember { mutableStateOf(false) }
+        Box {
+            OutlinedButton(onClick = { stageMenuExpanded = true }) {
+                Text(stringResource(R.string.plant_stage_value, plantStage))
+            }
+            DropdownMenu(expanded = stageMenuExpanded, onDismissRequest = { stageMenuExpanded = false }) {
+                (1..15).forEach { stage ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.plant_stage_value, stage)) },
+                        onClick = { onPlantStageChange(stage); stageMenuExpanded = false }
+                    )
+                }
+            }
+        }
         HorizontalDivider()
 
         Text(text = stringResource(R.string.weather_location_setting), fontSize = 18.sp)

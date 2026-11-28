@@ -54,6 +54,7 @@ fun PlantScreen(
     plantState: PlantState?,
     sunsCount: Int = 50,
     plantImageResource: Int = R.drawable.background,
+    plantStageResource: Int = R.drawable.plant_stage_15,
     isDay: Boolean = true,
     skyBitmaps: List<ImageBitmap> = emptyList()
 ) {
@@ -96,7 +97,7 @@ fun PlantScreen(
             contentScale = ContentScale.Crop
         )
         Image(
-            painter = painterResource(id = R.drawable.plant_stage_15),
+            painter = painterResource(id = plantStageResource),
             contentDescription = stringResource(R.string.plant_picture),
             modifier = Modifier.fillMaxSize().offset(y = (-108).dp).scale(1.15f),
             alignment = Alignment.Center,
