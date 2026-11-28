@@ -144,7 +144,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var weather by remember { mutableStateOf<Weather?>(null) }
     var loading by remember { mutableStateOf(true) }
     var plantState by remember { mutableStateOf<PlantState?>(null) }
-    val plantImageResource = R.drawable.plant_image_3
+    val plantImageResource = R.drawable.background
     val coroutineScope = rememberCoroutineScope()
     var journalRefresh by remember { mutableIntStateOf(0) }
     var shakeSaving by remember { mutableStateOf(false) }
@@ -381,7 +381,8 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     plantState = plantState,
                     sunsCount = currentSuns,
                     plantImageResource = plantImageResource,
-                    isDay = isDay
+                    isDay = isDay,
+                    skyBitmaps = skyBitmaps
                 )
                 1 -> ShopScreen(
                     sunsCount = currentSuns,

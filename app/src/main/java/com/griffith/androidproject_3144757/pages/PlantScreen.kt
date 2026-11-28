@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import com.griffith.androidproject_3144757.model.PlantState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -50,8 +51,9 @@ import com.griffith.androidproject_3144757.R
 fun PlantScreen(
     plantState: PlantState?,
     sunsCount: Int = 50,
-    plantImageResource: Int = R.drawable.plant_image_3,
-    isDay: Boolean = true
+    plantImageResource: Int = R.drawable.background,
+    isDay: Boolean = true,
+    skyBitmaps: List<ImageBitmap> = emptyList()
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -64,11 +66,31 @@ fun PlantScreen(
         bottomSkyBitmap?.asImageBitmap()
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().drawBehind {
+        if (skyBitmaps.isNotEmpty()) {
+            val order = listOf(1, 2, 0)
+            val tileHeight = 64.dp.toPx()
+            var y = 0f
+            while (y < size.height * 0.45f) {
+                var x = 0f
+                var index = 0
+                while (x < size.width) {
+                    val bitmap = skyBitmaps[order[index % order.size] % skyBitmaps.size]
+                    if (bitmap.height <= 0 || bitmap.width <= 0) break
+                    val tileWidth = bitmap.width * tileHeight / bitmap.height
+                    drawImage(bitmap, dstOffset = IntOffset(x.toInt(), y.toInt()), dstSize = IntSize(tileWidth.toInt().coerceAtLeast(1), tileHeight.toInt().coerceAtLeast(1)))
+                    x += tileWidth
+                    index++
+                }
+                y += tileHeight
+            }
+        }
+    }) {
         Image(
             painter = painterResource(id = plantImageResource),
-            contentDescription = stringResource(R.string.plant_picture),
+            contentDescription = null,
             modifier = Modifier.fillMaxSize(),
+            alignment = Alignment.Center,
             contentScale = ContentScale.Crop
         )
         Box(
