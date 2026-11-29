@@ -1,3 +1,7 @@
+/*
+ Manages the photo journal UI and loads,
+ saves and removes the image files.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.graphics.Bitmap
@@ -33,6 +37,8 @@ import java.io.IOException
 
 private const val JOURNAL_FRAME_COUNT = 8
 
+private fun journalPhotoFile(directory: File, index: Int) = File(directory, "photo_$index.png")
+
 @Composable
 fun PhotoJournalScreen(captureScene: () -> Bitmap, refreshVersion: Int) {
     val context = LocalContext.current
@@ -44,6 +50,7 @@ fun PhotoJournalScreen(captureScene: () -> Bitmap, refreshVersion: Int) {
     var errorMessage by remember { mutableStateOf<Int?>(null) }
     var photoToRemove by remember { mutableStateOf<Int?>(null) }
 
+    // Reload when another action, such as shaking the phone, adds a photo.
     LaunchedEffect(journalDirectory, refreshVersion) {
         photos = withContext(Dispatchers.IO) {
             List(JOURNAL_FRAME_COUNT) { index -> loadJournalPhoto(journalDirectory, index) }
@@ -120,23 +127,24 @@ fun PhotoJournalScreen(captureScene: () -> Bitmap, refreshVersion: Int) {
 @Synchronized
 private fun deleteJournalPhoto(directory: File, index: Int) {
     require(index in 0 until JOURNAL_FRAME_COUNT)
-    val file = File(directory, "photo_$index.png")
+    val file = journalPhotoFile(directory, index)
     if (!file.delete() && file.exists()) throw IOException("Unable to remove journal photo")
 }
 
 @Synchronized
 fun saveNextJournalPhoto(context: android.content.Context, captureScene: () -> Bitmap): Boolean {
     val directory = File(context.filesDir, "plant_journal")
-    val index = (0 until JOURNAL_FRAME_COUNT).firstOrNull { !File(directory, "photo_$it.png").exists() }
+    val index = (0 until JOURNAL_FRAME_COUNT).firstOrNull { !journalPhotoFile(directory, it).exists() }
         ?: return false
     saveJournalPhoto(directory, index, captureScene())
     return true
 }
 
 private fun loadJournalPhoto(directory: File, index: Int): Bitmap? {
-    val photoFile = File(directory, "photo_$index.png")
+    val photoFile = journalPhotoFile(directory, index)
     if (!photoFile.isFile) return null
 
+    // Read dimensions first so large saved photos can be decoded at a smaller size.
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(photoFile.absolutePath, bounds)
     val options = BitmapFactory.Options().apply {
@@ -160,8 +168,9 @@ private fun saveJournalPhoto(
     if (!directory.isDirectory && !directory.mkdirs()) {
         throw IOException("Unable to create the photo journal")
     }
-    val file = AtomicFile(File(directory, "photo_$index.png"))
+    val file = AtomicFile(journalPhotoFile(directory, index))
     if (file.baseFile.exists()) throw IOException("Journal frame is already occupied")
+    // AtomicFile avoids leaving a partially written image after a failed save.
     val output = file.startWrite()
     try {
         if (!scene.compress(Bitmap.CompressFormat.PNG, 100, output)) throw IOException("Unable to encode journal photo")

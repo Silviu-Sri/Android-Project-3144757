@@ -1,3 +1,7 @@
+/*
+ Applies Material color schemes and typography,
+ with optional dynamic colors.
+ */
 package com.griffith.androidproject_3144757.ui.theme
 
 import android.app.Activity

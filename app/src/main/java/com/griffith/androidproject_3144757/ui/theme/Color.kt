@@ -1,3 +1,6 @@
+/*
+ Defines the green and earth-tone colors used by the app theme.
+ */
 package com.griffith.androidproject_3144757.ui.theme
 
 import androidx.compose.ui.graphics.Color

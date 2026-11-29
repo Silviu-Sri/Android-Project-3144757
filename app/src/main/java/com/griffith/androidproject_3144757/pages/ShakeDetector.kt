@@ -1,3 +1,7 @@
+/*
+ Observes accelerometer readings while the app
+ is active and calls back when a shake is detected.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.content.Context
@@ -29,6 +33,7 @@ fun DetectShake(onShake: () -> Unit) {
                 val x = event.values[0] / SensorManager.GRAVITY_EARTH
                 val y = event.values[1] / SensorManager.GRAVITY_EARTH
                 val z = event.values[2] / SensorManager.GRAVITY_EARTH
+                // Use acceleration magnitude and a cooldown to avoid repeated callbacks from one shake.
                 val forceSquared = x * x + y * y + z * z
                 if (forceSquared < 1.44f) armed = true
                 val now = SystemClock.elapsedRealtime()
@@ -41,6 +46,7 @@ fun DetectShake(onShake: () -> Unit) {
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
+        // Listen only while the activity is resumed, and release the sensor on disposal.
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_RESUME -> if (sensor != null) manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)

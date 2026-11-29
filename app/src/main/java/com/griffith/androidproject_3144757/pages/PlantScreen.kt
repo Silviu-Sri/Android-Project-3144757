@@ -1,3 +1,7 @@
+/*
+ Displays the plant scene, weather title
+ and expandable care statistics.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.graphics.BitmapFactory
@@ -26,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import com.griffith.androidproject_3144757.model.PlantState
+import com.griffith.androidproject_3144757.model.STARTING_LEAVES
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,7 +57,7 @@ import com.griffith.androidproject_3144757.R
 @Composable
 fun PlantScreen(
     plantState: PlantState?,
-    sunsCount: Int = 50,
+    sunsCount: Int = STARTING_LEAVES,
     plantImageResource: Int = R.drawable.background,
     plantStageResource: Int = R.drawable.plant_stage_15,
     isDay: Boolean = true,
@@ -70,6 +75,7 @@ fun PlantScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().drawBehind {
+        // Tile the weather sky behind the plant scene.
         if (skyBitmaps.isNotEmpty()) {
             val order = listOf(1, 2, 0)
             val tileHeight = 64.dp.toPx()
@@ -179,6 +185,7 @@ fun PlantScreen(
                         )
                     }
                 }
+                // Keep the detailed care indicators hidden until requested.
                 if (expanded) {
                     PlantStatusRow(plantState = plantState)
                 }

@@ -1,3 +1,8 @@
+/*
+ Calculates how weather and elapsed time affect the plant,
+ and applies watering and growth rewards.
+ */
+
 package com.griffith.androidproject_3144757.model
 
 import com.griffith.androidproject_3144757.pages.Weather
@@ -8,6 +13,7 @@ object PlantCare {
     fun advance(state: PlantState, weather: Weather?, now: Long): PlantState {
         require(now >= 0L)
         if (now <= state.lastUpdatedEpochMillis) return state
+        // Limit catch-up to one day and simulate it in small steps as conditions change.
         var remaining = min(now - state.lastUpdatedEpochMillis, 24 * 3_600_000L)
         var moisture = state.soilMoisturePercent
         var health = state.healthPercent
@@ -41,6 +47,7 @@ object PlantCare {
                 .coerceIn(0f, 100f)
             remaining -= step
         }
+        // Reward each stage only once, even if growth later decreases.
         val newStage = PlantGrowth.stage(growthXp)
         val rewardedStage = maxOf(state.highestRewardedStage, newStage)
         val earnedLeaves = (rewardedStage - state.highestRewardedStage) * 30

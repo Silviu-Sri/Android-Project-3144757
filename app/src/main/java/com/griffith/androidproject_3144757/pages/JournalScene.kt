@@ -1,3 +1,7 @@
+/*
+ Draws the plant, sky and weather information
+ into a bitmap for the photo journal.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.content.Context
@@ -41,6 +45,7 @@ fun renderJournalScene(context: Context, width: Int, height: Int, density: Float
     canvas.drawText(conditions, boxLeft + 10f * density, boxTop + 37f * density, detailPaint)
     canvas.restore()
     paint.color = android.graphics.Color.WHITE
+    // Draw the plant scene below the weather header.
     canvas.translate(0f, tileHeight)
     val order = listOf(1, 2, 0)
     var y = 0f
@@ -70,6 +75,7 @@ fun renderJournalScene(context: Context, width: Int, height: Int, density: Float
         drawCentered(background, max(width.toFloat() / background.width, height.toFloat() / background.height), height / 2f)
         val plantScale = min(width.toFloat() / plant.width, height.toFloat() / plant.height) * 1.15f
         drawCentered(plant, plantScale, height / 2f - 108f * density)
+    // These decoded bitmaps are temporary; the returned bitmap remains in use.
     } finally {
         background.recycle()
         plant.recycle()

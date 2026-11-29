@@ -1,3 +1,7 @@
+/*
+ Displays journal slots and provides
+ actions to take or remove a photo.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.graphics.Bitmap
@@ -41,6 +45,7 @@ fun JournalFrames(photos: List<Bitmap?>, enabled: Boolean, onTakePhoto: (Int) ->
         itemsIndexed(photos) { index, bitmap ->
             OutlinedCard(modifier = Modifier.fillMaxWidth().aspectRatio(1f)) {
                 Box(modifier = Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                    // An occupied frame can be removed with a long press.
                     if (bitmap != null) {
                         Image(
                             bitmap = bitmap.asImageBitmap(),

@@ -1,3 +1,7 @@
+/*
+ Obtains a fresh device location for weather and optionally
+ converts coordinates into a readable place name.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.Manifest
@@ -16,6 +20,7 @@ import android.os.SystemClock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
+import kotlin.time.Duration.Companion.milliseconds
 
 @Suppress("DEPRECATION")
 suspend fun currentLocationName(context: Context, location: Location, locale: Locale): String? =
@@ -41,13 +46,15 @@ suspend fun currentWeatherLocation(context: Context): Location? {
     val manager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     val fineGranted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
         PackageManager.PERMISSION_GRANTED
+    // Prefer GPS when fine permission is available; otherwise use the network provider.
     val provider = when {
         fineGranted && manager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
         manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
         else -> return null
     }
 
-    return withTimeoutOrNull(15_000L) {
+    // Wait for a new fix, with a timeout and listener cleanup on cancellation.
+    return withTimeoutOrNull(15_000L.milliseconds) {
         suspendCancellableCoroutine { continuation ->
             val requestTimeNanos = SystemClock.elapsedRealtimeNanos()
             val listener = object : LocationListener {

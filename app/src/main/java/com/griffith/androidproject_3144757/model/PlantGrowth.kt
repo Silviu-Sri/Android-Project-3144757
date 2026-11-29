@@ -1,3 +1,7 @@
+/*
+ Defines the XP needed for each growth stage and converts
+ total XP into a stage and progress percentage.
+ */
 package com.griffith.androidproject_3144757.model
 
 object PlantGrowth {
@@ -9,6 +13,7 @@ object PlantGrowth {
         else -> 500f
     }
 
+    // Stages use cumulative XP; earlier stages must be completed first.
     fun startXp(stage: Int): Float =
         (1 until stage.coerceIn(1, MAX_STAGE)).sumOf { xpForStage(it).toDouble() }.toFloat()
 

@@ -1,3 +1,7 @@
+/*
+ Searches for a fixed plant location and returns
+ the selected place and coordinates.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import androidx.compose.foundation.layout.*
@@ -20,6 +24,7 @@ import java.net.URLEncoder
 
 data class PlantLocation(val name: String, val latitude: Double, val longitude: Double)
 
+// Run the geocoding request off the main thread and close its connection afterward.
 private suspend fun searchPlaces(query: String): List<PlantLocation> = withContext(Dispatchers.IO) {
     val encoded = URLEncoder.encode(query, "UTF-8")
     val connection = URL("https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=10&language=en&format=json").openConnection() as HttpURLConnection

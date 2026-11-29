@@ -1,0 +1,31 @@
+/*
+ Holds shared language choices and the tool
+ catalogue used by the shop and inventory.
+ */
+package com.griffith.androidproject_3144757.pages
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.griffith.androidproject_3144757.R
+
+internal val supportedLanguages = listOf(
+    "en" to "English",
+    "ro" to "Română",
+    "de" to "Deutsch"
+)
+
+internal data class ToolItem(
+    val id: String,
+    @param:DrawableRes val image: Int,
+    @param:StringRes val name: Int,
+    val price: Int,
+    @param:StringRes val effect: Int? = null
+)
+
+// Keep prices, images and effects together so shop and inventory stay consistent.
+internal val toolItems = listOf(
+    ToolItem("trowel", R.drawable.tool_01_trowel, R.string.item_trowel, 20, R.string.tool_use_health),
+    ToolItem("scissors", R.drawable.tool_02_scissors, R.string.item_scissors, 10),
+    ToolItem("watering_can", R.drawable.tool_03_watering_can, R.string.item_watering_can, 35, R.string.tool_use_moisture),
+    ToolItem("speaker", R.drawable.tool_04_speaker, R.string.item_speaker, 50, R.string.tool_use_happiness)
+)

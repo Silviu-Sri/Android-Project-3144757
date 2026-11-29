@@ -1,17 +1,24 @@
+/*
+ Represents a snapshot of the plant, its inventory
+ and balance, with validation for stored values.
+ */
 package com.griffith.androidproject_3144757.model
+
+const val STARTING_LEAVES = 1_000
 
 data class PlantState(
     val soilMoisturePercent: Float = 60f,
     val healthPercent: Float = 100f,
     val lastUpdatedEpochMillis: Long = System.currentTimeMillis(),
     val happinessPercent: Float = 80f,
-    val suns: Int = 50,
+    val suns: Int = STARTING_LEAVES,
     val inventory: Map<String, Int> = emptyMap(),
     val growthXp: Float = 0f,
     val highestRewardedStage: Int = PlantGrowth.stage(growthXp)
 ) {
     val growthProgressPercent: Float get() = PlantGrowth.progress(growthXp)
     val growthStage: Int get() = PlantGrowth.stage(growthXp)
+    // Reject invalid values before they can be used or persisted.
     init {
         require(soilMoisturePercent in 0f..100f) {
             "Soil moisture must be between 0 and 100 percent"

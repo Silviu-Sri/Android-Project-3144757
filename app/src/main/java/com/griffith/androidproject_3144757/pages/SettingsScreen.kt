@@ -1,3 +1,7 @@
+/*
+ Displays app settings and handles language,
+ plant stage and location permission choices.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import android.Manifest
@@ -59,6 +63,7 @@ fun SettingsScreen(
         permissionGranted = granted
         if (granted) onWeatherLocationChange(true) else showDenied = true
     }
+    // Explain the permission when Android indicates a rationale is needed.
     fun requestLocation() {
         when {
             ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED -> onWeatherLocationChange(true)
@@ -91,6 +96,7 @@ fun SettingsScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showDenied = false
+                    // Let the user change the permission in Android's app settings.
                     context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         Uri.fromParts("package", context.packageName, null)))
                 }) { Text(stringResource(R.string.weather_app_settings)) }
@@ -115,11 +121,7 @@ fun SettingsScreen(
         mutableStateOf(false)
     }
 
-    val languages = listOf(
-        "en" to "English",
-        "ro" to "Română",
-        "de" to "Deutsch"
-    )
+    val languages = supportedLanguages
 
     Column(
         modifier = Modifier

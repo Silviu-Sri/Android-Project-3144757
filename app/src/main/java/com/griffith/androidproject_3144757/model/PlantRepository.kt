@@ -1,3 +1,7 @@
+/*
+ Loads and saves plant progress, and serializes
+ updates, purchases and tool use.
+ */
 package com.griffith.androidproject_3144757.model
 
 import android.content.Context
@@ -10,6 +14,7 @@ import java.io.IOException
 
 class PlantRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("plant", Context.MODE_PRIVATE)
+    // Keep read-modify-write operations from overwriting each other.
     private val mutex = Mutex()
 
     suspend fun update(weather: Weather?, now: Long = System.currentTimeMillis()): PlantState =
@@ -87,7 +92,7 @@ class PlantRepository(context: Context) {
                 healthPercent = preferences.getFloat("health", 100f),
                 lastUpdatedEpochMillis = preferences.getLong("updated", now),
                 happinessPercent = preferences.getFloat("happiness", 80f),
-                suns = preferences.getInt("suns", 50),
+                suns = preferences.getInt("suns", STARTING_LEAVES),
                 inventory = preferences.all.filterKeys { it.startsWith("inventory_") }
                     .mapNotNull { (key, value) ->
                         (value as? Int)?.takeIf { it >= 0 }?.let { key.removePrefix("inventory_") to it }
@@ -105,6 +110,7 @@ class PlantRepository(context: Context) {
     private fun save(state: PlantState) {
         val editor = preferences.edit()
         state.inventory.forEach { (itemId, count) -> editor.putInt("inventory_$itemId", count) }
+        // Commit synchronously on the IO dispatcher so failures can be reported.
         val saved = editor
             .putFloat("moisture", state.soilMoisturePercent)
             .putFloat("health", state.healthPercent)

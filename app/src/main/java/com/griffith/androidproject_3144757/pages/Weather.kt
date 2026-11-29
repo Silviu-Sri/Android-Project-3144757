@@ -1,3 +1,7 @@
+/*
+ Defines weather data and conditions and retrieves
+ current weather from Open-Meteo.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import androidx.annotation.StringRes
@@ -29,6 +33,7 @@ enum class WeatherCondition(@param:StringRes val label: Int) {
     UNKNOWN(R.string.weather_unknown);
 
     companion object {
+        // Translate Open-Meteo weather codes into the app's display categories.
         fun fromCode(code: Int): WeatherCondition = when (code) {
             0, 1 -> CLEAR
             2 -> PARTLY_CLOUDY
@@ -52,6 +57,7 @@ object WeatherRepository {
             "?latitude=$latitude&longitude=$longitude" +
             "&current=temperature_2m,is_day,weather_code" +
             "&temperature_unit=celsius&timezone=auto"
+        // Network access and JSON parsing run on the IO dispatcher.
         val connection = URL(endpoint).openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 10_000

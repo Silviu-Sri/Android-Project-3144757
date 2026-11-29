@@ -1,3 +1,7 @@
+/*
+ Shows available tools, their prices and ownership
+ status, and passes purchases to the caller.
+ */
 package com.griffith.androidproject_3144757.pages
 
 import androidx.compose.foundation.Image
@@ -17,20 +21,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.griffith.androidproject_3144757.R
+import com.griffith.androidproject_3144757.model.STARTING_LEAVES
 
 @Composable
 fun ShopScreen(
-    sunsCount: Int = 50,
+    sunsCount: Int = STARTING_LEAVES,
     inventory: Map<String, Int> = emptyMap(),
     onBuyItem: ((itemId: String, cost: Int) -> Unit)? = null
 ) {
-
-    val shopItems = listOf(
-        Triple("trowel", R.drawable.tool_01_trowel, 20),
-        Triple("scissors", R.drawable.tool_02_scissors, 10),
-        Triple("watering_can", R.drawable.tool_03_watering_can, 35),
-        Triple("speaker", R.drawable.tool_04_speaker, 50)
-    )
 
     Column(
         modifier = Modifier
@@ -64,7 +62,8 @@ fun ShopScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(shopItems) { (itemId, image, price) ->
+            items(toolItems, key = { it.id }) { (itemId, image, _, price) ->
+                // Owned or unaffordable items cannot be purchased.
                 val unlocked = (inventory[itemId] ?: 0) > 0
                 val canAfford = sunsCount >= price
                 Column(

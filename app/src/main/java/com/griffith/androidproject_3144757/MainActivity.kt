@@ -1,3 +1,7 @@
+/*
+ Starts the app, applies the chosen language, and coordinates
+ the screens, weather, plant state and sensor actions.
+ */
 package com.griffith.androidproject_3144757
 
 import android.content.res.Configuration
@@ -57,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -65,10 +70,12 @@ import androidx.compose.ui.res.stringResource
 import com.griffith.androidproject_3144757.pages.PlantScreen
 import com.griffith.androidproject_3144757.pages.PlantWeatherTitle
 import com.griffith.androidproject_3144757.model.PlantState
+import com.griffith.androidproject_3144757.model.STARTING_LEAVES
 import com.griffith.androidproject_3144757.pages.PhotoJournalScreen
 import com.griffith.androidproject_3144757.pages.SettingsScreen
 import com.griffith.androidproject_3144757.pages.ShopScreen
 import com.griffith.androidproject_3144757.pages.InventoryScreen
+import com.griffith.androidproject_3144757.pages.supportedLanguages
 import androidx.core.content.edit
 
 class MainActivity : ComponentActivity() {
@@ -99,7 +106,7 @@ class MainActivity : ComponentActivity() {
                             title = { Text(stringResource(R.string.choose_language)) },
                             text = {
                                 Column {
-                                    listOf("en" to "English", "ro" to "Română", "de" to "Deutsch").forEach { (code, label) ->
+                                    supportedLanguages.forEach { (code, label) ->
                                         androidx.compose.material3.TextButton(
                                             onClick = {
                                                 preferences.edit { putString("language", code) }
@@ -161,11 +168,37 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var shakeSaving by remember { mutableStateOf(false) }
     var usingTool by remember { mutableStateOf(false) }
     val journalContext = LocalContext.current
-    val currentSuns = plantState?.suns ?: 50
+    val currentSuns = plantState?.suns ?: STARTING_LEAVES
     val lifecycleOwner = LocalLifecycleOwner.current
     val contextForPlant = LocalContext.current.applicationContext
     val plantRepository = remember(contextForPlant) {
         com.griffith.androidproject_3144757.model.PlantRepository(contextForPlant)
+    }
+
+    // Both inventory taps and the tilt gesture use the same guarded save operation.
+    val useTool: (String) -> Unit = { itemId ->
+        if (!usingTool) {
+            usingTool = true
+            coroutineScope.launch {
+                try {
+                    plantState = plantRepository.useTool(itemId, weather)
+                    android.widget.Toast.makeText(journalContext, R.string.tool_used, android.widget.Toast.LENGTH_SHORT).show()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    android.util.Log.e("PlantProgress", "Unable to use tool", error)
+                    android.widget.Toast.makeText(journalContext, R.string.tool_use_error, android.widget.Toast.LENGTH_SHORT).show()
+                } finally {
+                    usingTool = false
+                }
+            }
+        }
+    }
+
+    com.griffith.androidproject_3144757.pages.DetectRightTilt {
+        if ((plantState?.inventory?.get("watering_can") ?: 0) > 0) {
+            useTool("watering_can")
+        }
     }
 
     if (fixedLocationName == null) {
@@ -180,6 +213,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
         }
     }
 
+    // Restart weather collection when the location or language changes; pause it when the screen stops.
     LaunchedEffect(lifecycleOwner, useCurrentLocation, locationRefresh, fixedLocationName, locationLocale) {
         currentLocationName = null
         weather = null
@@ -225,13 +259,13 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
         }
     }
 
-    val context = LocalContext.current
-    val bottomSkyBitmap = remember(isDay) {
+    val resources = LocalResources.current
+    val bottomSkyBitmap = remember(isDay, resources) {
         val resId = if (isDay) R.drawable.clear_sky_bottom else R.drawable.clear_sky_night_bottom
-        BitmapFactory.decodeResource(context.resources, resId).asImageBitmap()
+        BitmapFactory.decodeResource(resources, resId).asImageBitmap()
     }
 
-    val skyBitmaps = remember(isDay, weather?.condition) {
+    val skyBitmaps = remember(isDay, weather?.condition, resources) {
         val skyResources = when (weather?.condition) {
             com.griffith.androidproject_3144757.pages.WeatherCondition.THUNDERSTORM ->
                 if (isDay) listOf(R.drawable.thunder_sky_1, R.drawable.thunder_sky_2, R.drawable.thunder_sky_3)
@@ -251,23 +285,26 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                 if (isDay) listOf(R.drawable.cloudy_sky_1, R.drawable.cloudy_sky_2, R.drawable.cloudy_sky_3)
                 else listOf(R.drawable.cloudy_sky_night_1, R.drawable.cloudy_sky_night_2, R.drawable.cloudy_sky_night_3)
             com.griffith.androidproject_3144757.pages.WeatherCondition.FOG ->
-                listOf(R.drawable.fog_sky_2)
+                if (isDay) listOf(R.drawable.fog_day_1, R.drawable.fog_day_2, R.drawable.fog_day_3)
+                else listOf(R.drawable.fog_night_1, R.drawable.fog_night_2, R.drawable.fog_night_3)
             else ->
                 if (isDay) listOf(R.drawable.clear_sky_1, R.drawable.clear_sky_2, R.drawable.clear_sky_3)
                 else listOf(R.drawable.clear_sky_night_1, R.drawable.clear_sky_night_2, R.drawable.clear_sky_night_3)
         }
-        skyResources.map { BitmapFactory.decodeResource(context.resources, it).asImageBitmap() }
+        skyResources.map { BitmapFactory.decodeResource(resources, it).asImageBitmap() }
     }
 
     var sceneSize by remember { mutableStateOf(IntSize.Zero) }
     val density = androidx.compose.ui.platform.LocalDensity.current.density
-    val locationLabel = if (useCurrentLocation) currentLocationName ?: journalContext.getString(R.string.weather_current_location) else fixedLocationName.orEmpty()
-    val heading = if (!loading && weather != null) locationLabel + " · " + journalContext.getString(R.string.weather_temperature, weather!!.temperatureCelsius) else locationLabel
+    val locationLabel = if (useCurrentLocation) currentLocationName ?: stringResource(R.string.weather_current_location) else fixedLocationName.orEmpty()
+    val currentWeather = weather
+    val heading = if (!loading && currentWeather != null) locationLabel + " · " + stringResource(R.string.weather_temperature, currentWeather.temperatureCelsius) else locationLabel
     val conditions = when {
-        loading -> journalContext.getString(R.string.weather_loading)
-        weather != null -> journalContext.getString(if (weather!!.isDay) R.string.weather_day else R.string.weather_night) + " · " + journalContext.getString(weather!!.condition.label)
-        else -> journalContext.getString(if (useCurrentLocation) R.string.weather_location_unavailable else R.string.weather_unavailable)
+        loading -> stringResource(R.string.weather_loading)
+        currentWeather != null -> stringResource(if (currentWeather.isDay) R.string.weather_day else R.string.weather_night) + " · " + stringResource(currentWeather.condition.label)
+        else -> stringResource(if (useCurrentLocation) R.string.weather_location_unavailable else R.string.weather_unavailable)
     }
+    // Capture the current scene and weather labels for the journal.
     val captureScene = {
         com.griffith.androidproject_3144757.pages.renderJournalScene(
             journalContext, sceneSize.width, sceneSize.height, density, skyBitmaps, heading, conditions, plantStageResource
@@ -419,24 +456,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     inventory = plantState?.inventory ?: emptyMap(),
                     loaded = plantState != null,
                     usingTool = usingTool,
-                    onUseTool = { itemId ->
-                        if (!usingTool) {
-                            usingTool = true
-                            coroutineScope.launch {
-                                try {
-                                    plantState = plantRepository.useTool(itemId, weather)
-                                    android.widget.Toast.makeText(journalContext, R.string.tool_used, android.widget.Toast.LENGTH_SHORT).show()
-                                } catch (cancelled: CancellationException) {
-                                    throw cancelled
-                                } catch (error: Exception) {
-                                    android.util.Log.e("PlantProgress", "Unable to use tool", error)
-                                    android.widget.Toast.makeText(journalContext, R.string.tool_use_error, android.widget.Toast.LENGTH_SHORT).show()
-                                } finally {
-                                    usingTool = false
-                                }
-                            }
-                        }
-                    }
+                    onUseTool = useTool
                 )
                 2 -> ShopScreen(
                     sunsCount = currentSuns,
