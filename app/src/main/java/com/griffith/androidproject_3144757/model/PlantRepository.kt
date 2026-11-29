@@ -30,7 +30,7 @@ class PlantRepository(context: Context) {
         require(stage in 1..PlantGrowth.MAX_STAGE)
         mutex.withLock {
             val current = load(System.currentTimeMillis())
-            val updated = current.copy(growthXp = PlantGrowth.startXp(stage))
+            val updated = current.copy(growthXp = PlantGrowth.startXp(stage), highestRewardedStage = maxOf(current.highestRewardedStage, stage))
             save(updated)
             updated
         }
@@ -67,11 +67,10 @@ class PlantRepository(context: Context) {
         require(cost >= 0 && itemId.isNotBlank())
         mutex.withLock {
             val current = load(System.currentTimeMillis())
-            val count = current.inventory[itemId] ?: 0
-            if (current.suns < cost || count == Int.MAX_VALUE) return@withLock current
+            if (current.suns < cost || (current.inventory[itemId] ?: 0) > 0) return@withLock current
             val updated = current.copy(
                 suns = current.suns - cost,
-                inventory = current.inventory + (itemId to count + 1)
+                inventory = current.inventory + (itemId to 1)
             )
             save(updated)
             updated
@@ -81,6 +80,8 @@ class PlantRepository(context: Context) {
     private fun load(now: Long): PlantState {
         if (!preferences.contains("updated")) return PlantState(lastUpdatedEpochMillis = now)
         return try {
+            val growthXp = preferences.getFloat("growth_xp", preferences.getFloat("growth", 0f)).coerceIn(0f, PlantGrowth.maxXp)
+            val currentStage = PlantGrowth.stage(growthXp)
             PlantState(
                 soilMoisturePercent = preferences.getFloat("moisture", 60f),
                 healthPercent = preferences.getFloat("health", 100f),
@@ -91,7 +92,8 @@ class PlantRepository(context: Context) {
                     .mapNotNull { (key, value) ->
                         (value as? Int)?.takeIf { it >= 0 }?.let { key.removePrefix("inventory_") to it }
                     }.toMap(),
-                growthXp = preferences.getFloat("growth_xp", preferences.getFloat("growth", 0f)).coerceIn(0f, PlantGrowth.maxXp)
+                growthXp = growthXp,
+                highestRewardedStage = preferences.getInt("highest_rewarded_stage", currentStage).coerceIn(currentStage, PlantGrowth.MAX_STAGE)
             )
         } catch (_: IllegalArgumentException) {
             PlantState(lastUpdatedEpochMillis = now)
@@ -107,6 +109,7 @@ class PlantRepository(context: Context) {
             .putFloat("moisture", state.soilMoisturePercent)
             .putFloat("health", state.healthPercent)
             .putFloat("growth_xp", state.growthXp)
+            .putInt("highest_rewarded_stage", state.highestRewardedStage)
             .putFloat("happiness", state.happinessPercent)
             .putInt("suns", state.suns)
             .putLong("updated", state.lastUpdatedEpochMillis)

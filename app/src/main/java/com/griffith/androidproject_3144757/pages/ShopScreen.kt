@@ -65,9 +65,10 @@ fun ShopScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(shopItems) { (itemId, image, price) ->
+                val unlocked = (inventory[itemId] ?: 0) > 0
                 val canAfford = sunsCount >= price
                 Column(
-                    modifier = Modifier.clickable(enabled = canAfford && onBuyItem != null) {
+                    modifier = Modifier.clickable(enabled = !unlocked && canAfford && onBuyItem != null) {
                         onBuyItem?.invoke(itemId, price)
                     },
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -88,10 +89,10 @@ fun ShopScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = stringResource(R.string.shop_owned, inventory[itemId] ?: 0),
+                            text = stringResource(if (unlocked) R.string.item_unlocked else R.string.item_locked),
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        Row(
+                        if (!unlocked) Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {

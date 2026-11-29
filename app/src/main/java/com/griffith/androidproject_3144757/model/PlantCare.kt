@@ -41,7 +41,12 @@ object PlantCare {
                 .coerceIn(0f, 100f)
             remaining -= step
         }
+        val newStage = PlantGrowth.stage(growthXp)
+        val rewardedStage = maxOf(state.highestRewardedStage, newStage)
+        val earnedLeaves = (rewardedStage - state.highestRewardedStage) * 30
         return state.copy(
+            suns = (state.suns.toLong() + earnedLeaves).coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+            highestRewardedStage = rewardedStage,
             soilMoisturePercent = moisture,
             healthPercent = health,
             growthXp = growthXp,

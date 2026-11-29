@@ -80,4 +80,6 @@
     <string name="tool_use_happiness">Use: +20% happiness</string>
     <string name="tool_used">Tool used</string>
     <string name="tool_use_error">Couldn’t use the tool. Please try again.</string>
+    <string name="item_locked">Locked</string>
+    <string name="item_unlocked">Unlocked</string>
 </resources>

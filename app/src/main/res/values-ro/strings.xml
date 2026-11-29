@@ -79,4 +79,6 @@
     <string name="tool_use_happiness">Folosește: +20% fericire</string>
     <string name="tool_used">Unealtă folosită</string>
     <string name="tool_use_error">Unealta nu a putut fi folosită. Încearcă din nou.</string>
+    <string name="item_locked">Blocat</string>
+    <string name="item_unlocked">Deblocat</string>
 </resources>

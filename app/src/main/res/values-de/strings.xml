@@ -79,4 +79,6 @@
     <string name="tool_use_happiness">Nutzen: +20% Zufriedenheit</string>
     <string name="tool_used">Werkzeug verwendet</string>
     <string name="tool_use_error">Das Werkzeug konnte nicht verwendet werden. Bitte versuche es erneut.</string>
+    <string name="item_locked">Gesperrt</string>
+    <string name="item_unlocked">Freigeschaltet</string>
 </resources>
