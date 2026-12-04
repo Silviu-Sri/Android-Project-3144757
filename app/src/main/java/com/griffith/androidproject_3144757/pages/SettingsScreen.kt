@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import kotlin.math.roundToInt
 import com.griffith.androidproject_3144757.R
 
 @Composable
@@ -165,21 +166,22 @@ fun SettingsScreen(
 
         HorizontalDivider()
 
-        Text(text = stringResource(R.string.plant_stage_setting), fontSize = 18.sp)
-        var stageMenuExpanded by remember { mutableStateOf(false) }
-        Box {
-            OutlinedButton(onClick = { stageMenuExpanded = true }) {
-                Text(stringResource(R.string.plant_stage_value, plantStage))
-            }
-            DropdownMenu(expanded = stageMenuExpanded, onDismissRequest = { stageMenuExpanded = false }) {
-                (1..15).forEach { stage ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.plant_stage_value, stage)) },
-                        onClick = { onPlantStageChange(stage); stageMenuExpanded = false }
-                    )
+        Text(
+            text = stringResource(R.string.plant_stage_value, plantStage),
+            fontSize = 18.sp
+        )
+
+        Slider(
+            value = plantStage.toFloat(),
+            onValueChange = { newStage ->
+                val stageInt = newStage.roundToInt()
+                if (stageInt != plantStage) {
+                    onPlantStageChange(stageInt)
                 }
-            }
-        }
+            },
+            valueRange = 1f..15f,
+            steps = 13
+        )
         HorizontalDivider()
 
         Text(text = stringResource(R.string.weather_location_setting), fontSize = 18.sp)

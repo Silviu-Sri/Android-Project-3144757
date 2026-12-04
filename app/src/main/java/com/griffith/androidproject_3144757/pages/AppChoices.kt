@@ -11,7 +11,9 @@ import com.griffith.androidproject_3144757.R
 internal val supportedLanguages = listOf(
     "en" to "English",
     "ro" to "Română",
-    "de" to "Deutsch"
+    "de" to "Deutsch",
+    "es" to "Español",
+    "fr" to "Français"
 )
 
 internal data class ToolItem(
