@@ -13,7 +13,8 @@ internal val supportedLanguages = listOf(
     "ro" to "Română",
     "de" to "Deutsch",
     "es" to "Español",
-    "fr" to "Français"
+    "fr" to "Français",
+    "pt" to "Português"
 )
 
 internal data class ToolItem(
