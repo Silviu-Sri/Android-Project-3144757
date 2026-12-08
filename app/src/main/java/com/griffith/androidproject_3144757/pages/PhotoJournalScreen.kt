@@ -61,8 +61,7 @@ fun PhotoJournalScreen(captureScene: () -> Bitmap, refreshVersion: Int) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
             text = stringResource(R.string.track_growth),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
+            style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(24.dp))
         if (errorMessage != null) {
