@@ -4,7 +4,7 @@
  */
 package com.griffith.androidproject_3144757.model
 
-const val STARTING_LEAVES = 50
+const val STARTING_LEAVES = 1_000
 
 data class PlantState(
     val soilMoisturePercent: Float = 60f,

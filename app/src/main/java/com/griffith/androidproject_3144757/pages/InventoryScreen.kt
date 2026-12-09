@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -46,18 +47,17 @@ fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean, usingTool: Boo
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(items, key = { it.id }) { (id, image, name, _, effect) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         val actionLabel = effect?.let { stringResource(it) }
                         Image(
                             painter = painterResource(image),
                             contentDescription = stringResource(name),
-                            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp))
+                            modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally).aspectRatio(1f).clip(RoundedCornerShape(16.dp))
                                 .then(if (effect != null) Modifier.clickable(enabled = !usingTool, role = Role.Button, onClickLabel = actionLabel) { onUseTool(id) } else Modifier),
                             contentScale = ContentScale.Crop
                         )
-                        Text(stringResource(name), style = MaterialTheme.typography.titleSmall)
-                        Text(stringResource(R.string.item_unlocked))
-                        if (effect != null) Text(stringResource(effect), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(name), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
+                        if (effect != null) Text(stringResource(effect), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }

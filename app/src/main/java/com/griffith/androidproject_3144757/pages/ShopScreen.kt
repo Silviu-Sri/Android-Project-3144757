@@ -61,10 +61,17 @@ fun ShopScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(toolItems, key = { it.id }) { (itemId, image, _, price) ->
+            items(toolItems, key = { it.id }) { (itemId, image, name, price, effect) ->
                 // Owned or unaffordable items cannot be purchased.
                 val unlocked = (inventory[itemId] ?: 0) > 0
                 val canAfford = sunsCount >= price
+                val shopImage = if (unlocked) image else when (itemId) {
+                    "trowel" -> R.drawable.tool_01_trowel_locked
+                    "scissors" -> R.drawable.tool_02_scissors_locked
+                    "watering_can" -> R.drawable.tool_03_watering_can_locked
+                    "speaker" -> R.drawable.tool_04_speaker_off_locked
+                    else -> image
+                }
                 Column(
                     modifier = Modifier.clickable(enabled = !unlocked && canAfford && onBuyItem != null) {
                         onBuyItem?.invoke(itemId, price)
@@ -72,7 +79,7 @@ fun ShopScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = image),
+                        painter = painterResource(id = shopImage),
                         contentDescription = stringResource(R.string.tool),
                         modifier = Modifier
                             .fillMaxWidth(0.9f)
@@ -81,16 +88,18 @@ fun ShopScreen(
                             .clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.Crop
                     )
-                    Row(
+                    Text(
+                        stringResource(name),
                         modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = stringResource(if (unlocked) R.string.item_unlocked else R.string.item_locked),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        if (!unlocked) Row(
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    if (effect != null) Text(
+                        stringResource(effect),
+                        modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    if (!unlocked) Row(
+                            modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -105,7 +114,6 @@ fun ShopScreen(
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-                    }
                 }
             }
         }

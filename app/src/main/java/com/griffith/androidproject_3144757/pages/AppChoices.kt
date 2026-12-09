@@ -30,5 +30,5 @@ internal val toolItems = listOf(
     ToolItem("trowel", R.drawable.tool_01_trowel, R.string.item_trowel, 20, R.string.tool_use_health),
     ToolItem("scissors", R.drawable.tool_02_scissors, R.string.item_scissors, 10),
     ToolItem("watering_can", R.drawable.tool_03_watering_can, R.string.item_watering_can, 35, R.string.tool_use_moisture),
-    ToolItem("speaker", R.drawable.tool_04_speaker, R.string.item_speaker, 50, R.string.tool_use_happiness)
+    ToolItem("speaker", R.drawable.tool_04_speaker_on, R.string.item_speaker, 50, R.string.tool_use_happiness)
 )
