@@ -2,6 +2,12 @@
  Starts the app, applies the chosen language, and coordinates
  the screens, weather, plant state and sensor actions.
  */
+
+/*
+App Reset
+Pc: & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm clear com.griffith.androidproject_3144757
+Laptop:
+ */
 package com.griffith.androidproject_3144757
 
 import android.content.res.Configuration
