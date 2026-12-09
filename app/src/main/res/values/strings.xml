@@ -79,7 +79,8 @@
     <string name="item_speaker">Speaker</string>
     <string name="tool_use_health">Use: +20% health</string>
     <string name="tool_use_moisture">Use: +20% moisture</string>
-    <string name="tool_use_happiness">Use: +20% happiness</string>
+    <string name="tool_use_happiness">Use: +20% happiness over 3 hours</string>
+    <string name="tool_cooldown">Available again in %1$d min</string>
     <string name="tool_used">Tool used</string>
     <string name="tool_use_error">Couldn’t use the tool. Please try again.</string>
     <string name="item_locked">Locked</string>

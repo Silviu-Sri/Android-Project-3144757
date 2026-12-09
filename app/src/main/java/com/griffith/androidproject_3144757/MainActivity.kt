@@ -229,6 +229,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var shakeSaving by remember { mutableStateOf(false) }
     var usingTool by remember { mutableStateOf(false) }
     val journalContext = LocalContext.current
+    val cooldownResources = LocalResources.current
     val activity = LocalActivity.current as? MainActivity
     val currentSuns = plantState?.suns ?: STARTING_LEAVES
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -239,9 +240,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
 
     // Both inventory taps and the tilt gesture use the same guarded save operation.
     val useTool: (String) -> Unit = { itemId ->
-        if (itemId == "scissors") {
-            activity?.playToolSound(itemId)
-        } else if (!usingTool) {
+        if (!usingTool) {
             usingTool = true
             coroutineScope.launch {
                 try {
@@ -250,6 +249,9 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     android.widget.Toast.makeText(journalContext, R.string.tool_used, android.widget.Toast.LENGTH_SHORT).show()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
+                } catch (cooldown: com.griffith.androidproject_3144757.model.ToolCooldownException) {
+                    val minutes = ((cooldown.remainingMillis + 59_999L) / 60_000L).toInt()
+                    android.widget.Toast.makeText(journalContext, cooldownResources.getString(R.string.tool_cooldown, minutes), android.widget.Toast.LENGTH_SHORT).show()
                 } catch (error: Exception) {
                     android.util.Log.e("PlantProgress", "Unable to use tool", error)
                     android.widget.Toast.makeText(journalContext, R.string.tool_use_error, android.widget.Toast.LENGTH_SHORT).show()

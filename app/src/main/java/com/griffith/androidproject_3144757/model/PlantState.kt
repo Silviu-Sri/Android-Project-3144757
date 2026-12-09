@@ -13,6 +13,7 @@ data class PlantState(
     val happinessPercent: Float = 80f,
     val suns: Int = STARTING_LEAVES,
     val inventory: Map<String, Int> = emptyMap(),
+    val toolUsedAt: Map<String, Long> = emptyMap(),
     val growthXp: Float = 0f,
     val highestRewardedStage: Int = PlantGrowth.stage(growthXp)
 ) {

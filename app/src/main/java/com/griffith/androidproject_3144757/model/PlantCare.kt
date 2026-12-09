@@ -15,6 +15,8 @@ object PlantCare {
         if (now <= state.lastUpdatedEpochMillis) return state
         // Limit catch-up to one day and simulate it in small steps as conditions change.
         var remaining = min(now - state.lastUpdatedEpochMillis, 24 * 3_600_000L)
+        var stepStart = now - remaining
+        val speakerStart = state.toolUsedAt["speaker"]
         var moisture = state.soilMoisturePercent
         var health = state.healthPercent
         var growthXp = state.growthXp
@@ -45,6 +47,11 @@ object PlantCare {
             health = (health + (if (comfortable) 2f else -1f) * hours).coerceIn(0f, 100f)
             happiness = (happiness + (if (comfortable && health >= 50f) 1f else -0.5f) * hours)
                 .coerceIn(0f, 100f)
+            if (speakerStart != null) {
+                val overlap = (min(stepStart + step, speakerStart + 3 * 3_600_000L) - maxOf(stepStart, speakerStart)).coerceAtLeast(0L)
+                happiness = (happiness + 20f * overlap / (3 * 3_600_000L)).coerceAtMost(100f)
+            }
+            stepStart += step
             remaining -= step
         }
         // Reward each stage only once, even if growth later decreases.

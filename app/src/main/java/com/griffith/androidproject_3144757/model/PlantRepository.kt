@@ -12,6 +12,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 
+class ToolCooldownException(val remainingMillis: Long) : Exception()
+
 class PlantRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("plant", Context.MODE_PRIVATE)
     // Keep read-modify-write operations from overwriting each other.
@@ -43,19 +45,23 @@ class PlantRepository(context: Context) {
 
     suspend fun useTool(itemId: String, weather: Weather?, now: Long = System.currentTimeMillis()): PlantState =
         withContext(Dispatchers.IO) {
-            require(itemId in setOf("trowel", "watering_can", "speaker"))
+            require(itemId in setOf("trowel", "watering_can", "speaker", "scissors"))
             mutex.withLock {
                 val current = load(now)
                 require((current.inventory[itemId] ?: 0) > 0) { "Tool is not owned" }
+                val cooldown = if (itemId == "speaker") 24 * 3_600_000L else 3 * 3_600_000L
+                val lastUsed = current.toolUsedAt[itemId]
+                if (lastUsed != null && now - lastUsed < cooldown) throw ToolCooldownException((cooldown - (now - lastUsed)).coerceAtMost(cooldown))
                 val advanced = PlantCare.advance(current, weather, now)
                 val updated = when (itemId) {
                     "trowel" -> advanced.copy(healthPercent = (advanced.healthPercent + 20f).coerceAtMost(100f))
                     "watering_can" -> PlantCare.water(advanced)
-                    "speaker" -> advanced.copy(happinessPercent = (advanced.happinessPercent + 20f).coerceAtMost(100f))
+                    "speaker" -> advanced
                     else -> advanced
                 }
-                save(updated)
-                updated
+                val recorded = updated.copy(toolUsedAt = updated.toolUsedAt + (itemId to now))
+                save(recorded)
+                recorded
             }
         }
 
@@ -97,6 +103,7 @@ class PlantRepository(context: Context) {
                     .mapNotNull { (key, value) ->
                         (value as? Int)?.takeIf { it >= 0 }?.let { key.removePrefix("inventory_") to it }
                     }.toMap(),
+                toolUsedAt = preferences.all.filterKeys { it.startsWith("tool_used_") }.mapNotNull { (key, value) -> (value as? Long)?.let { key.removePrefix("tool_used_") to it } }.toMap(),
                 growthXp = growthXp,
                 highestRewardedStage = preferences.getInt("highest_rewarded_stage", currentStage).coerceIn(currentStage, PlantGrowth.MAX_STAGE)
             )
@@ -110,6 +117,7 @@ class PlantRepository(context: Context) {
     private fun save(state: PlantState) {
         val editor = preferences.edit()
         state.inventory.forEach { (itemId, count) -> editor.putInt("inventory_$itemId", count) }
+        state.toolUsedAt.forEach { (itemId, time) -> editor.putLong("tool_used_$itemId", time) }
         // Commit synchronously on the IO dispatcher so failures can be reported.
         val saved = editor
             .putFloat("moisture", state.soilMoisturePercent)
