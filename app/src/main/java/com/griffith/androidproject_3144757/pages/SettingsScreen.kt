@@ -108,9 +108,9 @@ fun SettingsScreen(
         )
     }
 
-    var volume by rememberSaveable {
-        mutableFloatStateOf(50f)
-    }
+    val audioPreferences = remember { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
+    var musicVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("music_volume", 50f)) }
+    var soundsVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("sounds_volume", 50f)) }
 
     var notificationsEnabled by rememberSaveable {
         mutableStateOf(true)
@@ -133,14 +133,16 @@ fun SettingsScreen(
     ) {
 
 
-        Text(
-            text = stringResource(R.string.volume_level, volume.toInt()),
-            fontSize = 18.sp
-        )
-
+        Text(text = stringResource(R.string.music_volume_level, musicVolume.toInt()), fontSize = 18.sp)
         Slider(
-            value = volume,
-            onValueChange = { volume = it },
+            value = musicVolume,
+            onValueChange = { musicVolume = it; audioPreferences.edit().putFloat("music_volume", it).apply() },
+            valueRange = 0f..100f
+        )
+        Text(text = stringResource(R.string.sounds_volume_level, soundsVolume.toInt()), fontSize = 18.sp)
+        Slider(
+            value = soundsVolume,
+            onValueChange = { soundsVolume = it; audioPreferences.edit().putFloat("sounds_volume", it).apply() },
             valueRange = 0f..100f
         )
 

@@ -10,6 +10,8 @@
     <string name="track_growth">Track your plant\'s growth</string>
     <string name="app_name" translatable="false">Android Project-3144757</string>
     <string name="volume_level">Volume: %1$d%%</string>
+    <string name="music_volume_level">Music: %1$d%%</string>
+    <string name="sounds_volume_level">Sounds: %1$d%%</string>
     <string name="gardening_shop">Gardening Shop</string>
     <string name="coin_balance">You have %1$d</string>
     <string name="coin_price">%1$d</string>

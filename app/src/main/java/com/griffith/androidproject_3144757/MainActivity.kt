@@ -79,6 +79,61 @@ import com.griffith.androidproject_3144757.pages.supportedLanguages
 import androidx.core.content.edit
 
 class MainActivity : ComponentActivity() {
+    private var musicPlayer: android.media.MediaPlayer? = null
+    private val soundPool = android.media.SoundPool.Builder().setMaxStreams(3).build()
+    private val toolSounds by lazy {
+        mapOf("trowel" to soundPool.load(this, R.raw.trowel, 1), "watering_can" to soundPool.load(this, R.raw.watering, 1), "scissors" to soundPool.load(this, R.raw.scissors, 1))
+    }
+
+    fun playToolSound(itemId: String) {
+        val sound = toolSounds[itemId] ?: return
+        val volume = getSharedPreferences("settings", MODE_PRIVATE).getFloat("sounds_volume", 50f).coerceIn(0f, 100f) / 100f
+        soundPool.play(sound, volume, volume, 1, 0, 1f)
+    }
+    private var trackIndex = 0
+    private val tracks = intArrayOf(R.raw.themesong_1, R.raw.themesong_2)
+    private val musicPreferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "music_volume") updateMusicVolume()
+    }
+
+    private fun updateMusicVolume() {
+        val volume = getSharedPreferences("settings", MODE_PRIVATE).getFloat("music_volume", 50f).coerceIn(0f, 100f) / 100f
+        musicPlayer?.setVolume(volume, volume)
+    }
+
+    private fun playTrack() {
+        musicPlayer?.release()
+        musicPlayer = android.media.MediaPlayer.create(this, tracks[trackIndex])?.also { player ->
+            updateMusicVolume()
+            player.setOnCompletionListener {
+                trackIndex = (trackIndex + 1) % tracks.size
+                playTrack()
+            }
+            player.start()
+        }
+        updateMusicVolume()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        toolSounds // Load effects before they are needed.
+        getSharedPreferences("settings", MODE_PRIVATE).registerOnSharedPreferenceChangeListener(musicPreferenceListener)
+        if (musicPlayer == null) playTrack() else musicPlayer?.start()
+    }
+
+    override fun onStop() {
+        musicPlayer?.pause()
+        getSharedPreferences("settings", MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(musicPreferenceListener)
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        musicPlayer?.release()
+        musicPlayer = null
+        soundPool.release()
+        super.onDestroy()
+    }
+
     @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -168,6 +223,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var shakeSaving by remember { mutableStateOf(false) }
     var usingTool by remember { mutableStateOf(false) }
     val journalContext = LocalContext.current
+    val activity = LocalActivity.current as? MainActivity
     val currentSuns = plantState?.suns ?: STARTING_LEAVES
     val lifecycleOwner = LocalLifecycleOwner.current
     val contextForPlant = LocalContext.current.applicationContext
@@ -177,11 +233,14 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
 
     // Both inventory taps and the tilt gesture use the same guarded save operation.
     val useTool: (String) -> Unit = { itemId ->
-        if (!usingTool) {
+        if (itemId == "scissors") {
+            activity?.playToolSound(itemId)
+        } else if (!usingTool) {
             usingTool = true
             coroutineScope.launch {
                 try {
                     plantState = plantRepository.useTool(itemId, weather)
+                    activity?.playToolSound(itemId)
                     android.widget.Toast.makeText(journalContext, R.string.tool_used, android.widget.Toast.LENGTH_SHORT).show()
                 } catch (cancelled: CancellationException) {
                     throw cancelled

@@ -53,7 +53,7 @@ fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean, usingTool: Boo
                             painter = painterResource(image),
                             contentDescription = stringResource(name),
                             modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally).aspectRatio(1f).clip(RoundedCornerShape(16.dp))
-                                .then(if (effect != null) Modifier.clickable(enabled = !usingTool, role = Role.Button, onClickLabel = actionLabel) { onUseTool(id) } else Modifier),
+                                .then(if (effect != null || id == "scissors") Modifier.clickable(enabled = !usingTool, role = Role.Button, onClickLabel = actionLabel) { onUseTool(id) } else Modifier),
                             contentScale = ContentScale.Crop
                         )
                         Text(stringResource(name), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
