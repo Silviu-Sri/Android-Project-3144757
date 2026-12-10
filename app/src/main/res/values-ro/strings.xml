@@ -88,4 +88,6 @@
     <string name="intro_message_5">Mult succes!</string>
     <string name="intro_next">Înainte</string>
     <string name="intro_close">Închide</string>
+    <string name="tool_ready">Gata de folosit</string>
+    <string name="tool_timer">Disponibil în %1$d:%2$02d:%3$02d</string>
 </resources>

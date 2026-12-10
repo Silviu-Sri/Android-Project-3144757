@@ -12,6 +12,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 
+fun toolCooldownRemaining(itemId: String, lastUsed: Long?, now: Long): Long {
+    if (lastUsed == null) return 0L
+    val cooldown = if (itemId == "speaker") 24 * 3_600_000L else 3 * 3_600_000L
+    return (cooldown - (now - lastUsed).coerceAtLeast(0L)).coerceAtLeast(0L)
+}
+
 class ToolCooldownException(val remainingMillis: Long) : Exception()
 
 class PlantRepository(context: Context) {
@@ -49,9 +55,8 @@ class PlantRepository(context: Context) {
             mutex.withLock {
                 val current = load(now)
                 require((current.inventory[itemId] ?: 0) > 0) { "Tool is not owned" }
-                val cooldown = if (itemId == "speaker") 24 * 3_600_000L else 3 * 3_600_000L
-                val lastUsed = current.toolUsedAt[itemId]
-                if (lastUsed != null && now - lastUsed < cooldown) throw ToolCooldownException((cooldown - (now - lastUsed)).coerceAtMost(cooldown))
+                val remaining = toolCooldownRemaining(itemId, current.toolUsedAt[itemId], now)
+                if (remaining > 0) throw ToolCooldownException(remaining)
                 val advanced = PlantCare.advance(current, weather, now)
                 val updated = when (itemId) {
                     "trowel" -> advanced.copy(healthPercent = (advanced.healthPercent + 20f).coerceAtMost(100f))

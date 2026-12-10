@@ -44,7 +44,7 @@ fun ShopScreen(
         ) {
             Text(
                 text = stringResource(R.string.coin_balance, sunsCount),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.titleLarge
             )
             Icon(
                 painter = painterResource(id = R.drawable.leaf),

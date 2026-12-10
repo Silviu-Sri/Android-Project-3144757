@@ -72,6 +72,8 @@
     <string name="plant_stage_setting">Plant stage</string>
     <string name="plant_stage_value">Stage %1$d</string>
     <string name="inventory">Inventory</string>
+    <string name="tool_ready">Ready to use</string>
+    <string name="tool_timer">Available in %1$d:%2$02d:%3$02d</string>
     <string name="inventory_empty">Your inventory is empty. Visit the shop to get items.</string>
     <string name="item_trowel">Trowel</string>
     <string name="item_scissors">Scissors</string>

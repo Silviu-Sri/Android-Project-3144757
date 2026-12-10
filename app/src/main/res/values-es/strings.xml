@@ -89,4 +89,6 @@
     <string name="intro_message_5">¡Buena suerte!</string>
     <string name="intro_next">Siguiente</string>
     <string name="intro_close">Cerrar</string>
+    <string name="tool_ready">Listo para usar</string>
+    <string name="tool_timer">Disponible en %1$d:%2$02d:%3$02d</string>
 </resources>

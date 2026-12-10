@@ -20,6 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.delay
+import com.griffith.androidproject_3144757.model.toolCooldownRemaining
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,7 +37,14 @@ import androidx.compose.ui.unit.dp
 import com.griffith.androidproject_3144757.R
 
 @Composable
-fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean, usingTool: Boolean, onUseTool: (String) -> Unit) {
+fun InventoryScreen(inventory: Map<String, Int>, toolUsedAt: Map<String, Long>, loaded: Boolean, usingTool: Boolean, onUseTool: (String) -> Unit) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
     // Only show tools that have been unlocked.
     val items = toolItems.filter { (inventory[it.id] ?: 0) > 0 }
 
@@ -47,7 +61,9 @@ fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean, usingTool: Boo
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(items, key = { it.id }) { (id, image, name, _, effect) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        val remaining = toolCooldownRemaining(id, toolUsedAt[id], now)
+                        val seconds = (remaining + 999L) / 1000L
                         val actionLabel = effect?.let { stringResource(it) }
                         Image(
                             painter = painterResource(image),
@@ -58,6 +74,12 @@ fun InventoryScreen(inventory: Map<String, Int>, loaded: Boolean, usingTool: Boo
                         )
                         Text(stringResource(name), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
                         if (effect != null) Text(stringResource(effect), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            if (remaining == 0L) stringResource(R.string.tool_ready)
+                            else stringResource(R.string.tool_timer, seconds / 3600, (seconds / 60) % 60, seconds % 60),
+                            modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                     }
                 }
             }

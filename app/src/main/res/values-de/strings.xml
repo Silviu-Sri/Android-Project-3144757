@@ -88,4 +88,6 @@
     <string name="intro_message_5">Viel Glück!</string>
     <string name="intro_next">Weiter</string>
     <string name="intro_close">Schließen</string>
+    <string name="tool_ready">Bereit</string>
+    <string name="tool_timer">Verfügbar in %1$d:%2$02d:%3$02d</string>
 </resources>

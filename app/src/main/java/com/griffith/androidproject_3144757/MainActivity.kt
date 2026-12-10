@@ -524,6 +524,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                 )
                 1 -> InventoryScreen(
                     inventory = plantState?.inventory ?: emptyMap(),
+                    toolUsedAt = plantState?.toolUsedAt ?: emptyMap(),
                     loaded = plantState != null,
                     usingTool = usingTool,
                     onUseTool = useTool
