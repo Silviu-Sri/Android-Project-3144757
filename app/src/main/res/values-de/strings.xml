@@ -81,4 +81,11 @@
     <string name="tool_use_error">Das Werkzeug konnte nicht verwendet werden. Bitte versuche es erneut.</string>
     <string name="item_locked">Gesperrt</string>
     <string name="item_unlocked">Freigeschaltet</string>
+    <string name="intro_message_1">Du hast von deiner Urgroßmutter eine sehr seltene Pflanze namens Griffonium erhalten.</string>
+    <string name="intro_message_2">Die Blätter der Pflanze sind wegen ihrer einzigartigen medizinischen Eigenschaften sehr teuer.</string>
+    <string name="intro_message_3">Die Pflanze ist außerdem extrem schwer zu vermehren, und sobald sie sich an einen Menschen gebunden hat, stirbt sie, wenn sie ihren Besitzer nicht spürt.</string>
+    <string name="intro_message_4">Deine Urgroßmutter vertraut sie dir an, und wenn du möchtest, kannst du mit dem Verkauf ihrer Blätter ordentlich Geld verdienen.</string>
+    <string name="intro_message_5">Viel Glück!</string>
+    <string name="intro_next">Weiter</string>
+    <string name="intro_close">Schließen</string>
 </resources>

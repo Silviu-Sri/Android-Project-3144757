@@ -85,4 +85,11 @@
     <string name="tool_use_error">Couldn’t use the tool. Please try again.</string>
     <string name="item_locked">Locked</string>
     <string name="item_unlocked">Unlocked</string>
+    <string name="intro_message_1">You have received a very rare plant called Griffonium from your Great-Grandmother.</string>
+    <string name="intro_message_2">The leaves the plant makes are very expensive because of its unique medicinal qualities.</string>
+    <string name="intro_message_3">The plant is also extremely hard to multiply and once attached to a human, it will die if it doesn\'t sense its owner.</string>
+    <string name="intro_message_4">Your Great-Grandmother trusts you with it, and if you want, you can make some decent money by selling its leaves.</string>
+    <string name="intro_message_5">Good Luck!</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_close">Close</string>
 </resources>

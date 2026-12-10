@@ -6,7 +6,7 @@
 /*
 App Reset
 Pc: & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm clear com.griffith.androidproject_3144757
-Laptop:
+Laptop: & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" shell pm clear com.griffith.androidproject_3144757
  */
 package com.griffith.androidproject_3144757
 
@@ -203,6 +203,9 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     }
 
     val weatherPreferences = LocalContext.current.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE)
+    var introSeen by rememberSaveable {
+        mutableStateOf(weatherPreferences.getBoolean("intro_seen", false))
+    }
     var useCurrentLocation by rememberSaveable {
         mutableStateOf(weatherPreferences.getBoolean("weather_use_current_location", false))
     }
@@ -268,7 +271,12 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
         }
     }
 
-    if (fixedLocationName == null) {
+    if (!introSeen) {
+        com.griffith.androidproject_3144757.pages.IntroDialog {
+            weatherPreferences.edit { putBoolean("intro_seen", true) }
+            introSeen = true
+        }
+    } else if (fixedLocationName == null) {
         com.griffith.androidproject_3144757.pages.PlantLocationDialog { place ->
             weatherPreferences.edit {
                 putString("plant_location_name", place.name)

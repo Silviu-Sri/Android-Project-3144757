@@ -82,4 +82,11 @@
     <string name="tool_use_error">Impossible d’utiliser l’outil. Veuillez réessayer.</string>
     <string name="item_locked">Verrouillé</string>
     <string name="item_unlocked">Déverrouillé</string>
+    <string name="intro_message_1">Vous avez reçu une plante très rare appelée Griffonium de la part de votre arrière-grand-mère.</string>
+    <string name="intro_message_2">Les feuilles que produit la plante sont très chères en raison de ses propriétés médicinales uniques.</string>
+    <string name="intro_message_3">La plante est également extrêmement difficile à multiplier et, une fois attachée à un humain, elle mourra si elle ne sent pas son propriétaire.</string>
+    <string name="intro_message_4">Votre arrière-grand-mère vous la confie et, si vous le souhaitez, vous pouvez gagner pas mal d’argent en vendant ses feuilles.</string>
+    <string name="intro_message_5">Bonne chance !</string>
+    <string name="intro_next">Suivant</string>
+    <string name="intro_close">Fermer</string>
 </resources>

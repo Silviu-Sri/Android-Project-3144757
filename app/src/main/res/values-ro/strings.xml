@@ -81,4 +81,11 @@
     <string name="tool_use_error">Unealta nu a putut fi folosită. Încearcă din nou.</string>
     <string name="item_locked">Blocat</string>
     <string name="item_unlocked">Deblocat</string>
+    <string name="intro_message_1">Ai primit de la străbunica ta o plantă foarte rară numită Griffonium.</string>
+    <string name="intro_message_2">Frunzele pe care le produce planta sunt foarte scumpe datorită proprietăților sale medicinale unice.</string>
+    <string name="intro_message_3">Planta este, de asemenea, extrem de greu de înmulțit și, odată atașată de un om, va muri dacă nu își simte stăpânul.</string>
+    <string name="intro_message_4">Străbunica ta are încredere în tine să o îngrijești și, dacă vrei, poți face niște bani frumoși vânzându-i frunzele.</string>
+    <string name="intro_message_5">Mult succes!</string>
+    <string name="intro_next">Înainte</string>
+    <string name="intro_close">Închide</string>
 </resources>

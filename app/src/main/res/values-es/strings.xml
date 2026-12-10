@@ -82,4 +82,11 @@
     <string name="tool_use_error">No se pudo usar la herramienta. Inténtalo de nuevo.</string>
     <string name="item_locked">Bloqueado</string>
     <string name="item_unlocked">Desbloqueado</string>
+    <string name="intro_message_1">Has recibido una planta muy rara llamada Griffonium de parte de tu bisabuela.</string>
+    <string name="intro_message_2">Las hojas que produce la planta son muy caras debido a sus propiedades medicinales únicas.</string>
+    <string name="intro_message_3">La planta también es extremadamente difícil de multiplicar y, una vez unida a un humano, morirá si no siente a su dueño.</string>
+    <string name="intro_message_4">Tu bisabuela te la confía y, si quieres, puedes ganar bastante dinero vendiendo sus hojas.</string>
+    <string name="intro_message_5">¡Buena suerte!</string>
+    <string name="intro_next">Siguiente</string>
+    <string name="intro_close">Cerrar</string>
 </resources>
