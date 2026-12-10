@@ -96,8 +96,6 @@ class MainActivity : ComponentActivity() {
         val volume = getSharedPreferences("settings", MODE_PRIVATE).getFloat("sounds_volume", 50f).coerceIn(0f, 100f) / 100f
         soundPool.play(sound, volume, volume, 1, 0, 1f)
     }
-    private var trackIndex = 0
-    private val tracks = intArrayOf(R.raw.themesong_1, R.raw.themesong_2)
     private val musicPreferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "music_volume") updateMusicVolume()
     }
@@ -109,12 +107,9 @@ class MainActivity : ComponentActivity() {
 
     private fun playTrack() {
         musicPlayer?.release()
-        musicPlayer = android.media.MediaPlayer.create(this, tracks[trackIndex])?.also { player ->
-            updateMusicVolume()
-            player.setOnCompletionListener {
-                trackIndex = (trackIndex + 1) % tracks.size
-                playTrack()
-            }
+        musicPlayer = null
+        musicPlayer = android.media.MediaPlayer.create(this, R.raw.themesong_1)?.also { player ->
+            player.isLooping = true
             player.start()
         }
         updateMusicVolume()
