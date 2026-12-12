@@ -74,7 +74,7 @@ fun InventoryScreen(inventory: Map<String, Int>, toolUsedAt: Map<String, Long>, 
                         )
                         Text(stringResource(name), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
                         if (effect != null) Text(stringResource(effect), modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally), style = MaterialTheme.typography.bodyMedium)
-                        Text(
+                        if (id != "water" && id != "fertilizer") Text(
                             if (remaining == 0L) stringResource(R.string.tool_ready)
                             else stringResource(R.string.tool_timer, seconds / 3600, (seconds / 60) % 60, seconds % 60),
                             modifier = Modifier.fillMaxWidth(0.9f).align(Alignment.CenterHorizontally),

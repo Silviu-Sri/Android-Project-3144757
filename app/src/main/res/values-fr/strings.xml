@@ -93,4 +93,10 @@
     <string name="tool_ready">Prêt à utiliser</string>
     <string name="tool_timer">Disponible dans %1$d:%2$02d:%3$02d</string>
     <string name="tool_use_scissors">Coupez des feuilles pour obtenir de la monnaie</string>
+    <string name="item_water">Eau</string>
+    <string name="item_fertilizer">Engrais</string>
+    <string name="tool_use_water">Usage unique : +40% d’humidité</string>
+    <string name="tool_use_fertilizer">Usage unique : +40% de santé</string>
+    <string name="tool_requires_stage">Se débloque à l’étape %1$d</string>
+    <string name="plant_not_mature">La plante n’est pas encore assez mature</string>
 </resources>

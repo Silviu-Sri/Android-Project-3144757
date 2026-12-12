@@ -92,7 +92,12 @@ class MainActivity : ComponentActivity() {
     }
 
     fun playToolSound(itemId: String) {
-        val sound = toolSounds[itemId] ?: return
+        val soundId = when (itemId) {
+            "water" -> "watering_can"
+            "fertilizer" -> "trowel"
+            else -> itemId
+        }
+        val sound = toolSounds[soundId] ?: return
         val volume = getSharedPreferences("settings", MODE_PRIVATE).getFloat("sounds_volume", 50f).coerceIn(0f, 100f) / 100f
         soundPool.play(sound, volume, volume, 1, 0, 1f)
     }
@@ -212,7 +217,25 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var weather by remember { mutableStateOf<Weather?>(null) }
     var loading by remember { mutableStateOf(true) }
     var plantState by remember { mutableStateOf<PlantState?>(null) }
-    val plantImageResource = R.drawable.background
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val speakerUsedAt = plantState?.toolUsedAt?.get("speaker")
+    var speakerActive by remember { mutableStateOf(false) }
+    LaunchedEffect(lifecycleOwner, speakerUsedAt) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            val now = System.currentTimeMillis()
+            val elapsed = speakerUsedAt?.let { now - it }
+            speakerActive = elapsed != null && elapsed in 0 until 3 * 3_600_000L
+            if (speakerActive && elapsed != null) {
+                delay(3 * 3_600_000L - elapsed)
+                speakerActive = false
+            }
+        }
+    }
+    val plantImageResource = when {
+        (plantState?.inventory?.get("speaker") ?: 0) <= 0 -> R.drawable.background
+        speakerActive -> R.drawable.background_speaker_on
+        else -> R.drawable.background_speaker_off
+    }
     val plantStage = plantState?.growthStage ?: 1
     val plantStageResource = plantImageFor(plantStage, plantState?.leafCount ?: 0)
     val coroutineScope = rememberCoroutineScope()
@@ -223,7 +246,6 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     val cooldownResources = LocalResources.current
     val activity = LocalActivity.current as? MainActivity
     val currentSuns = plantState?.suns ?: STARTING_LEAVES
-    val lifecycleOwner = LocalLifecycleOwner.current
     val contextForPlant = LocalContext.current.applicationContext
     val plantRepository = remember(contextForPlant) {
         com.griffith.androidproject_3144757.model.PlantRepository(contextForPlant)
@@ -370,7 +392,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     // Capture the current scene and weather labels for the journal.
     val captureScene = {
         com.griffith.androidproject_3144757.pages.renderJournalScene(
-            journalContext, sceneSize.width, sceneSize.height, density, skyBitmaps, heading, conditions, plantStageResource
+            journalContext, sceneSize.width, sceneSize.height, density, skyBitmaps, heading, conditions, plantStageResource, plantImageResource
         )
     }
     com.griffith.androidproject_3144757.pages.DetectShake {
@@ -525,6 +547,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                 2 -> ShopScreen(
                     sunsCount = currentSuns,
                     inventory = plantState?.inventory ?: emptyMap(),
+                    plantStage = plantStage,
                     onBuyItem = if (plantState == null) null else { itemId, cost ->
                         coroutineScope.launch {
                             try {

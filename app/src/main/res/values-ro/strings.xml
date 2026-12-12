@@ -92,4 +92,10 @@
     <string name="tool_ready">Gata de folosit</string>
     <string name="tool_timer">Disponibil în %1$d:%2$02d:%3$02d</string>
     <string name="tool_use_scissors">Taie frunzele pentru monede</string>
+    <string name="item_water">Apă</string>
+    <string name="item_fertilizer">Îngrășământ</string>
+    <string name="tool_use_water">O singură utilizare: +40% umiditate</string>
+    <string name="tool_use_fertilizer">O singură utilizare: +40% sănătate</string>
+    <string name="tool_requires_stage">Se deblochează la etapa %1$d</string>
+    <string name="plant_not_mature">Planta nu este suficient de matură</string>
 </resources>

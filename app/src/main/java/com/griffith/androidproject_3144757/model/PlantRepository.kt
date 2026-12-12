@@ -18,6 +18,13 @@ fun toolCooldownRemaining(itemId: String, lastUsed: Long?, now: Long): Long {
     return (cooldown - (now - lastUsed).coerceAtLeast(0L)).coerceAtLeast(0L)
 }
 
+fun itemRequiredStage(itemId: String): Int = when (itemId) {
+    "scissors" -> 5
+    "speaker" -> 7
+    "water", "fertilizer" -> 10
+    else -> 1
+}
+
 class ToolCooldownException(val remainingMillis: Long) : Exception()
 
 class PlantRepository(context: Context) {
@@ -67,16 +74,20 @@ class PlantRepository(context: Context) {
 
     suspend fun useTool(itemId: String, weather: Weather?, now: Long = System.currentTimeMillis()): PlantState =
         withContext(Dispatchers.IO) {
-            require(itemId in setOf("trowel", "watering_can", "speaker", "scissors"))
+            require(itemId in setOf("trowel", "watering_can", "speaker", "scissors", "water", "fertilizer"))
             mutex.withLock {
                 val current = load(now)
                 require((current.inventory[itemId] ?: 0) > 0) { "Tool is not owned" }
-                val remaining = toolCooldownRemaining(itemId, current.toolUsedAt[itemId], now)
-                if (remaining > 0) throw ToolCooldownException(remaining)
+                val consumable = itemId == "water" || itemId == "fertilizer"
+                if (!consumable) {
+                    val remaining = toolCooldownRemaining(itemId, current.toolUsedAt[itemId], now)
+                    if (remaining > 0) throw ToolCooldownException(remaining)
+                }
                 val advanced = PlantCare.advance(current, weather, now)
                 val updated = when (itemId) {
                     "trowel" -> advanced.copy(healthPercent = (advanced.healthPercent + 20f).coerceAtMost(100f))
                     "watering_can" -> PlantCare.water(advanced)
+                    "water", "fertilizer" -> PlantCare.useConsumable(advanced, itemId)
                     "scissors" -> advanced.copy(
                         suns = (advanced.suns.toLong() + advanced.leafCount * 5L)
                             .coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
@@ -85,7 +96,7 @@ class PlantRepository(context: Context) {
                     )
                     else -> advanced
                 }
-                val recorded = updated.copy(toolUsedAt = updated.toolUsedAt + (itemId to now))
+                val recorded = if (consumable) updated else updated.copy(toolUsedAt = updated.toolUsedAt + (itemId to now))
                 save(recorded)
                 recorded
             }
@@ -104,7 +115,8 @@ class PlantRepository(context: Context) {
         require(cost >= 0 && itemId.isNotBlank())
         mutex.withLock {
             val current = load(System.currentTimeMillis())
-            if (current.suns < cost || (current.inventory[itemId] ?: 0) > 0) return@withLock current
+            if (current.growthStage < itemRequiredStage(itemId) || current.suns < cost ||
+                (current.inventory[itemId] ?: 0) > 0) return@withLock current
             val updated = current.copy(
                 suns = current.suns - cost,
                 inventory = current.inventory + (itemId to 1)

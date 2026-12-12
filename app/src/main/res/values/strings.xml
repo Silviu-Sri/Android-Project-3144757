@@ -96,4 +96,10 @@
     <string name="intro_next">Next</string>
     <string name="intro_close">Close</string>
     <string name="tool_use_scissors">Cut leaves for currency</string>
+    <string name="item_water">Water</string>
+    <string name="item_fertilizer">Fertilizer</string>
+    <string name="tool_use_water">Single use: +40% moisture</string>
+    <string name="tool_use_fertilizer">Single use: +40% health</string>
+    <string name="tool_requires_stage">Unlocks at stage %1$d</string>
+    <string name="plant_not_mature">The plant is not mature enough</string>
 </resources>

@@ -106,4 +106,15 @@ object PlantCare {
 
     fun water(state: PlantState): PlantState =
         state.copy(soilMoisturePercent = (state.soilMoisturePercent + 20f).coerceAtMost(100f))
+
+    fun useConsumable(state: PlantState, itemId: String): PlantState {
+        require(itemId == "water" || itemId == "fertilizer")
+        val count = state.inventory[itemId] ?: 0
+        require(count > 0) { "Item is not owned" }
+        val consumed = state.copy(inventory = state.inventory + (itemId to count - 1))
+        return when (itemId) {
+            "water" -> consumed.copy(soilMoisturePercent = (consumed.soilMoisturePercent + 40f).coerceAtMost(100f))
+            else -> consumed.copy(healthPercent = (consumed.healthPercent + 40f).coerceAtMost(100f))
+        }
+    }
 }
