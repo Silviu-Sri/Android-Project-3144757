@@ -43,7 +43,23 @@ class PlantRepository(context: Context) {
         require(stage in 1..PlantGrowth.MAX_STAGE)
         mutex.withLock {
             val current = load(System.currentTimeMillis())
-            val updated = current.copy(growthXp = PlantGrowth.startXp(stage), highestRewardedStage = maxOf(current.highestRewardedStage, stage))
+            val updated = current.copy(
+                growthXp = PlantGrowth.startXp(stage),
+                highestRewardedStage = maxOf(current.highestRewardedStage, stage),
+                leafCount = current.leafCount.coerceAtMost(PlantGrowth.maxLeaves(stage)),
+                leafGrowthPercent = 0f,
+                leafDecayMillis = 0L
+            )
+            save(updated)
+            updated
+        }
+    }
+
+    suspend fun setLeafCount(count: Int): PlantState = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val current = load(System.currentTimeMillis())
+            require(count in 0..PlantGrowth.maxLeaves(current.growthStage))
+            val updated = current.copy(leafCount = count, leafGrowthPercent = 0f, leafDecayMillis = 0L)
             save(updated)
             updated
         }
@@ -61,7 +77,12 @@ class PlantRepository(context: Context) {
                 val updated = when (itemId) {
                     "trowel" -> advanced.copy(healthPercent = (advanced.healthPercent + 20f).coerceAtMost(100f))
                     "watering_can" -> PlantCare.water(advanced)
-                    "speaker" -> advanced
+                    "scissors" -> advanced.copy(
+                        suns = (advanced.suns.toLong() + advanced.leafCount * 5L)
+                            .coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                        leafCount = 0,
+                        leafDecayMillis = 0L
+                    )
                     else -> advanced
                 }
                 val recorded = updated.copy(toolUsedAt = updated.toolUsedAt + (itemId to now))
@@ -110,6 +131,9 @@ class PlantRepository(context: Context) {
                     }.toMap(),
                 toolUsedAt = preferences.all.filterKeys { it.startsWith("tool_used_") }.mapNotNull { (key, value) -> (value as? Long)?.let { key.removePrefix("tool_used_") to it } }.toMap(),
                 growthXp = growthXp,
+                leafCount = preferences.getInt("leaf_count", 0).coerceIn(0, PlantGrowth.maxLeaves(currentStage)),
+                leafGrowthPercent = preferences.getFloat("leaf_growth_percent", 0f).coerceIn(0f, 9.9999f),
+                leafDecayMillis = preferences.getLong("leaf_decay_millis", 0L).coerceIn(0L, 5 * 3_600_000L - 1),
                 highestRewardedStage = preferences.getInt("highest_rewarded_stage", currentStage).coerceIn(currentStage, PlantGrowth.MAX_STAGE)
             )
         } catch (_: IllegalArgumentException) {
@@ -128,6 +152,9 @@ class PlantRepository(context: Context) {
             .putFloat("moisture", state.soilMoisturePercent)
             .putFloat("health", state.healthPercent)
             .putFloat("growth_xp", state.growthXp)
+            .putInt("leaf_count", state.leafCount)
+            .putFloat("leaf_growth_percent", state.leafGrowthPercent)
+            .putLong("leaf_decay_millis", state.leafDecayMillis)
             .putInt("highest_rewarded_stage", state.highestRewardedStage)
             .putFloat("happiness", state.happinessPercent)
             .putInt("suns", state.suns)

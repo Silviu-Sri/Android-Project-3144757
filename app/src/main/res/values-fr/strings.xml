@@ -69,6 +69,7 @@
     <string name="journal_remove_error">Impossible de supprimer la photo. Veuillez réessayer.</string>
     <string name="plant_stage_setting">Stade de la plante</string>
     <string name="plant_stage_value">Stade %1$d</string>
+    <string name="plant_leaves_value">Feuilles: %1$d</string>
     <string name="inventory">Inventaire</string>
     <string name="inventory_empty">Votre inventaire est vide. Visitez la boutique pour obtenir des objets.</string>
     <string name="item_trowel">Transplantoir</string>
@@ -91,4 +92,5 @@
     <string name="intro_close">Fermer</string>
     <string name="tool_ready">Prêt à utiliser</string>
     <string name="tool_timer">Disponible dans %1$d:%2$02d:%3$02d</string>
+    <string name="tool_use_scissors">Coupez des feuilles pour obtenir de la monnaie</string>
 </resources>

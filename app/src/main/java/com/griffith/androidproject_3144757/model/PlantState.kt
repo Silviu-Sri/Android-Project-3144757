@@ -15,7 +15,10 @@ data class PlantState(
     val inventory: Map<String, Int> = emptyMap(),
     val toolUsedAt: Map<String, Long> = emptyMap(),
     val growthXp: Float = 0f,
-    val highestRewardedStage: Int = PlantGrowth.stage(growthXp)
+    val highestRewardedStage: Int = PlantGrowth.stage(growthXp),
+    val leafCount: Int = 0,
+    val leafGrowthPercent: Float = 0f,
+    val leafDecayMillis: Long = 0L
 ) {
     val growthProgressPercent: Float get() = PlantGrowth.progress(growthXp)
     val growthStage: Int get() = PlantGrowth.stage(growthXp)
@@ -38,6 +41,15 @@ data class PlantState(
         }
         require(highestRewardedStage in growthStage..PlantGrowth.MAX_STAGE) {
             "Highest rewarded stage must include the current stage"
+        }
+        require(leafCount in 0..PlantGrowth.maxLeaves(growthStage)) {
+            "Leaf count must fit the current stage"
+        }
+        require(leafGrowthPercent >= 0f && leafGrowthPercent < 10f) {
+            "Leaf growth progress must be below 10 percent"
+        }
+        require(leafDecayMillis in 0 until 5 * 3_600_000L) {
+            "Leaf decay time must be below five hours"
         }
         require(suns >= 0) {
             "Sun balance cannot be negative"

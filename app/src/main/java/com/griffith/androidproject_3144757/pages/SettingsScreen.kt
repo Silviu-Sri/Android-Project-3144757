@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import kotlin.math.roundToInt
 import com.griffith.androidproject_3144757.R
+import com.griffith.androidproject_3144757.model.PlantGrowth
 
 @Composable
 fun SettingsScreen(
@@ -37,7 +38,9 @@ fun SettingsScreen(
     useCurrentLocation: Boolean,
     onWeatherLocationChange: (Boolean) -> Unit,
     plantStage: Int,
-    onPlantStageChange: (Int) -> Unit
+    onPlantStageChange: (Int) -> Unit,
+    leafCount: Int,
+    onLeafCountChange: (Int) -> Unit
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -183,6 +186,19 @@ fun SettingsScreen(
             },
             valueRange = 1f..15f,
             steps = 13
+        )
+
+        val maxLeaves = PlantGrowth.maxLeaves(plantStage)
+        Text(
+            text = stringResource(R.string.plant_leaves_value, leafCount),
+            fontSize = 18.sp
+        )
+        Slider(
+            value = leafCount.coerceIn(0, maxLeaves).toFloat(),
+            onValueChange = { onLeafCountChange(it.roundToInt()) },
+            valueRange = 0f..maxLeaves.coerceAtLeast(1).toFloat(),
+            steps = (maxLeaves - 1).coerceAtLeast(0),
+            enabled = maxLeaves > 0
         )
         HorizontalDivider()
 

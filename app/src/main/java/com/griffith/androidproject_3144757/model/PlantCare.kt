@@ -20,6 +20,9 @@ object PlantCare {
         var moisture = state.soilMoisturePercent
         var health = state.healthPercent
         var growthXp = state.growthXp
+        var leafCount = state.leafCount
+        var leafGrowth = state.leafGrowthPercent
+        var leafDecay = state.leafDecayMillis
         var happiness = state.happinessPercent
         while (remaining > 0L) {
             val step = min(remaining, 60_000L)
@@ -28,11 +31,40 @@ object PlantCare {
                 val healthMultiplier = 1f + (health - 50f) / 100f
                 val happinessMultiplier = 1f + (happiness - 50f) / 100f
                 val moistureMultiplier = if (moisture > 90f) 0.6f else 1f
-                growthXp = (growthXp + hours * (100f / 24f) * healthMultiplier * happinessMultiplier * moistureMultiplier)
-                    .coerceAtMost(PlantGrowth.maxXp)
+                val oldXp = growthXp
+                growthXp = (growthXp + hours * (100f / 24f) * healthMultiplier * happinessMultiplier *
+                    moistureMultiplier * (1f + leafCount * 0.1f)).coerceAtMost(PlantGrowth.maxXp)
+                leafDecay = 0L
+                // Attribute each portion of growth to the stage in which it was earned.
+                var cursor = oldXp
+                while (cursor < growthXp) {
+                    val stage = PlantGrowth.stage(cursor)
+                    val stageEnd = PlantGrowth.startXp(stage) + PlantGrowth.xpForStage(stage)
+                    val end = min(growthXp, stageEnd)
+                    val capacity = PlantGrowth.maxLeaves(stage)
+                    if (leafCount < capacity) {
+                        leafGrowth += (end - cursor) / PlantGrowth.xpForStage(stage) * 100f
+                        while (leafGrowth >= 10f && leafCount < capacity) {
+                            leafCount++
+                            leafGrowth -= 10f
+                        }
+                    }
+                    if (leafCount >= capacity) leafGrowth = 0f
+                    cursor = end
+                }
             } else {
                 val stageFloor = PlantGrowth.startXp(PlantGrowth.stage(growthXp))
                 growthXp = (growthXp - hours * (100f / 24f)).coerceAtLeast(stageFloor)
+                if (leafCount > 0) {
+                    leafDecay += step
+                    while (leafDecay >= 5 * 3_600_000L && leafCount > 0) {
+                        leafCount--
+                        leafDecay -= 5 * 3_600_000L
+                    }
+                    if (leafCount == 0) leafDecay = 0L
+                } else {
+                    leafDecay = 0L
+                }
             }
             val temperature = weather?.temperatureCelsius ?: 18.0
             val drying = (if (weather?.isDay == true) 2f else 1f) +
@@ -64,6 +96,9 @@ object PlantCare {
             soilMoisturePercent = moisture,
             healthPercent = health,
             growthXp = growthXp,
+            leafCount = leafCount,
+            leafGrowthPercent = leafGrowth,
+            leafDecayMillis = leafDecay,
             lastUpdatedEpochMillis = now,
             happinessPercent = happiness
         )

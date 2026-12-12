@@ -7,6 +7,12 @@ package com.griffith.androidproject_3144757.model
 object PlantGrowth {
     const val MAX_STAGE = 15
 
+    fun maxLeaves(stage: Int): Int = when (stage.coerceIn(1, MAX_STAGE)) {
+        in 1..4 -> 0
+        in 5..13 -> 3
+        else -> 5
+    }
+
     fun xpForStage(stage: Int): Float = when (stage.coerceIn(1, MAX_STAGE)) {
         in 1..5 -> 100f
         in 6..10 -> 200f

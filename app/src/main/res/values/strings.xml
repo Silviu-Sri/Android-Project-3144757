@@ -71,6 +71,7 @@
     <string name="journal_remove_error">Couldn’t remove the photo. Please try again.</string>
     <string name="plant_stage_setting">Plant stage</string>
     <string name="plant_stage_value">Stage %1$d</string>
+    <string name="plant_leaves_value">Leaves: %1$d</string>
     <string name="inventory">Inventory</string>
     <string name="tool_ready">Ready to use</string>
     <string name="tool_timer">Available in %1$d:%2$02d:%3$02d</string>
@@ -94,4 +95,5 @@
     <string name="intro_message_5">Good Luck!</string>
     <string name="intro_next">Next</string>
     <string name="intro_close">Close</string>
+    <string name="tool_use_scissors">Cut leaves for currency</string>
 </resources>

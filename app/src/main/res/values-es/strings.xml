@@ -69,6 +69,7 @@
     <string name="journal_remove_error">No se pudo eliminar la foto. Inténtalo de nuevo.</string>
     <string name="plant_stage_setting">Etapa de la planta</string>
     <string name="plant_stage_value">Etapa %1$d</string>
+    <string name="plant_leaves_value">Hojas: %1$d</string>
     <string name="inventory">Inventario</string>
     <string name="inventory_empty">Tu inventario está vacío. Visita la tienda para obtener objetos.</string>
     <string name="item_trowel">Pala de jardín</string>
@@ -91,4 +92,5 @@
     <string name="intro_close">Cerrar</string>
     <string name="tool_ready">Listo para usar</string>
     <string name="tool_timer">Disponible en %1$d:%2$02d:%3$02d</string>
+    <string name="tool_use_scissors">Corta hojas para obtener moneda</string>
 </resources>

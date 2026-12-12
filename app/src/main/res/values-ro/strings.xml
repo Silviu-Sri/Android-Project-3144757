@@ -68,6 +68,7 @@
     <string name="journal_remove_error">Fotografia nu a putut fi ștearsă. Încearcă din nou.</string>
     <string name="plant_stage_setting">Etapa plantei</string>
     <string name="plant_stage_value">Etapa %1$d</string>
+    <string name="plant_leaves_value">Frunze: %1$d</string>
     <string name="inventory">Inventar</string>
     <string name="inventory_empty">Inventarul este gol. Vizitează magazinul pentru a obține obiecte.</string>
     <string name="item_trowel">Lopățică</string>
@@ -90,4 +91,5 @@
     <string name="intro_close">Închide</string>
     <string name="tool_ready">Gata de folosit</string>
     <string name="tool_timer">Disponibil în %1$d:%2$02d:%3$02d</string>
+    <string name="tool_use_scissors">Taie frunzele pentru monede</string>
 </resources>

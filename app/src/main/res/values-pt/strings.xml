@@ -68,6 +68,7 @@
     <string name="journal_remove_error">Não foi possível remover a fotografia. Tente novamente.</string>
     <string name="plant_stage_setting">Fase da planta</string>
     <string name="plant_stage_value">Fase %1$d</string>
+    <string name="plant_leaves_value">Folhas: %1$d</string>
     <string name="inventory">Inventário</string>
     <string name="inventory_empty">O inventário está vazio. Visite a loja para obter artigos.</string>
     <string name="item_trowel">Pá de jardinagem</string>
@@ -90,4 +91,5 @@
     <string name="intro_close">Fechar</string>
     <string name="tool_ready">Pronto a usar</string>
     <string name="tool_timer">Disponível em %1$d:%2$02d:%3$02d</string>
+    <string name="tool_use_scissors">Corte folhas para obter moedas</string>
 </resources>

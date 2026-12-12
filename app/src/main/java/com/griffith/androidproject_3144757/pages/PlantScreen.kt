@@ -59,7 +59,7 @@ fun PlantScreen(
     plantState: PlantState?,
     sunsCount: Int = STARTING_LEAVES,
     plantImageResource: Int = R.drawable.background,
-    plantStageResource: Int = R.drawable.plant_stage_15,
+    plantStageResource: Int = R.drawable.plant_stage_15_5,
     isDay: Boolean = true,
     skyBitmaps: List<ImageBitmap> = emptyList()
 ) {

@@ -68,6 +68,7 @@
     <string name="journal_remove_error">Das Foto konnte nicht entfernt werden. Bitte versuche es erneut.</string>
     <string name="plant_stage_setting">Pflanzenstadium</string>
     <string name="plant_stage_value">Stadium %1$d</string>
+    <string name="plant_leaves_value">Blätter: %1$d</string>
     <string name="inventory">Inventar</string>
     <string name="inventory_empty">Dein Inventar ist leer. Besuche den Shop, um Gegenstände zu erhalten.</string>
     <string name="item_trowel">Gartenschaufel</string>
@@ -90,4 +91,5 @@
     <string name="intro_close">Schließen</string>
     <string name="tool_ready">Bereit</string>
     <string name="tool_timer">Verfügbar in %1$d:%2$02d:%3$02d</string>
+    <string name="tool_use_scissors">Blätter für Währung abschneiden</string>
 </resources>

@@ -214,14 +214,7 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
     var plantState by remember { mutableStateOf<PlantState?>(null) }
     val plantImageResource = R.drawable.background
     val plantStage = plantState?.growthStage ?: 1
-    val plantStages = listOf(
-        R.drawable.plant_stage_1, R.drawable.plant_stage_2, R.drawable.plant_stage_3,
-        R.drawable.plant_stage_4, R.drawable.plant_stage_5, R.drawable.plant_stage_6,
-        R.drawable.plant_stage_7, R.drawable.plant_stage_8, R.drawable.plant_stage_9,
-        R.drawable.plant_stage_10, R.drawable.plant_stage_11, R.drawable.plant_stage_12,
-        R.drawable.plant_stage_13, R.drawable.plant_stage_14, R.drawable.plant_stage_15
-    )
-    val plantStageResource = plantStages[plantStage - 1]
+    val plantStageResource = plantImageFor(plantStage, plantState?.leafCount ?: 0)
     val coroutineScope = rememberCoroutineScope()
     var journalRefresh by remember { mutableIntStateOf(0) }
     var shakeSaving by remember { mutableStateOf(false) }
@@ -547,6 +540,16 @@ fun MainScreen(onLanguageChange: (String) -> Unit) {
                     onLanguageChange = onLanguageChange,
                     useCurrentLocation = useCurrentLocation,
                     plantStage = plantStage,
+                    leafCount = plantState?.leafCount ?: 0,
+                    onLeafCountChange = { leaves ->
+                        coroutineScope.launch {
+                            try {
+                                plantState = plantRepository.setLeafCount(leaves)
+                            } catch (error: java.io.IOException) {
+                                android.util.Log.e("PlantProgress", "Unable to save leaf count", error)
+                            }
+                        }
+                    },
                     onPlantStageChange = { stage ->
                         coroutineScope.launch {
                             try {
