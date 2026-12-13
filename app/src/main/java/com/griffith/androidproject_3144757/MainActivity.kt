@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun updateMusicVolume() {
-        val volume = getSharedPreferences("settings", MODE_PRIVATE).getFloat("music_volume", 50f).coerceIn(0f, 100f) / 100f
+        val volume = getSharedPreferences("settings", MODE_PRIVATE).getFloat("music_volume", 30f).coerceIn(0f, 100f) / 100f
         musicPlayer?.setVolume(volume, volume)
     }
 
@@ -115,9 +115,9 @@ class MainActivity : ComponentActivity() {
         musicPlayer = null
         musicPlayer = android.media.MediaPlayer.create(this, R.raw.themesong_1)?.also { player ->
             player.isLooping = true
-            player.start()
         }
         updateMusicVolume()
+        musicPlayer?.start()
     }
 
     override fun onStart() {

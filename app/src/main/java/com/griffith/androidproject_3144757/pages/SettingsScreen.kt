@@ -112,7 +112,7 @@ fun SettingsScreen(
     }
 
     val audioPreferences = remember { context.getSharedPreferences("settings", android.content.Context.MODE_PRIVATE) }
-    var musicVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("music_volume", 50f)) }
+    var musicVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("music_volume", 30f)) }
     var soundsVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("sounds_volume", 50f)) }
 
     var notificationsEnabled by rememberSaveable {
