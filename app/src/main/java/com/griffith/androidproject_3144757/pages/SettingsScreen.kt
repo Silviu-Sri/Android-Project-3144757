@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -115,10 +114,6 @@ fun SettingsScreen(
     var musicVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("music_volume", 30f)) }
     var soundsVolume by remember { mutableFloatStateOf(audioPreferences.getFloat("sounds_volume", 50f)) }
 
-    var notificationsEnabled by rememberSaveable {
-        mutableStateOf(true)
-    }
-
     val languageCode = LocalConfiguration.current.locales[0].language
 
     var expanded by remember {
@@ -148,26 +143,6 @@ fun SettingsScreen(
             onValueChange = { soundsVolume = it; audioPreferences.edit().putFloat("sounds_volume", it).apply() },
             valueRange = 0f..100f
         )
-
-        HorizontalDivider()
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.notifications),
-                fontSize = 18.sp
-            )
-
-            Switch(
-                checked = notificationsEnabled,
-                onCheckedChange = {
-                    notificationsEnabled = it
-                }
-            )
-        }
 
         HorizontalDivider()
 
